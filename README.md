@@ -1,5 +1,7 @@
 # DGX sPLIce: DeepSeek-V4.1-Flash on 2x DGX Spark + 2x RTX 3090 drafter, x86 offload
 
+> **Retired.** This build of October and November 2026 is no longer run and is kept as a record; for two DGX Sparks use its replacement, [DGX 2X AmPLIfy](https://github.com/ProprietaryLegal/DGX-2X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
+
 [![proprietarylegal.ai](https://img.shields.io/badge/proprietarylegal.ai-website-0B3D91)](https://proprietarylegal.ai) [![PLI Labs](https://img.shields.io/badge/PLI%20Labs-research-1F6FEB)](https://proprietarylegal.ai/labs.html) [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-card-FFD21E)](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Hardware: 2x DGX Spark + x86](https://img.shields.io/badge/hardware-2x%20DGX%20Spark%20%2B%20x86%20offload-76B900)](#requirements) [![Raw data: runs/](https://img.shields.io/badge/raw%20data-runs%2F-555555)](runs/)
 
 Built by **Nick Mermiges, Esq.**, founder of [PLI Labs](https://proprietarylegal.ai/labs.html) · [proprietarylegal.ai](https://proprietarylegal.ai)
@@ -9,8 +11,8 @@ DGX sPLIce (the PLI is Proprietary Legal Intelligence) is our name for this buil
 DeepSeek-V4.1-Flash-1017 (EXL3, 2.75 bpw) served by vLLM across two NVIDIA DGX Spark / GB10 nodes in tensor parallel. A third,
 ordinary x86 machine does two jobs for them: it holds the Engram tables in RAM and serves them over RDMA, and it runs the
 DSpark speculative drafter on a pair of RTX 3090s. The memory this frees on the Sparks goes to KV cache, a pool of 1,934,490
-tokens. A persistent prefix tier on the Sparks' NVMe lets a long prompt be read back after a restart instead of prefilled
-again.
+tokens. A persistent prefix tier on the Sparks' NVMe let a long prompt be read back after a restart instead of prefilled
+again; its code is not in this repository.
 
 <table>
 <tr>
@@ -62,10 +64,9 @@ prompt, a short request behind a long prompt or beside background prefills (our 
 from this checkout and mounts them read-only. **Install:** [docs/install.md](docs/install.md), step by step. **Numbers:**
 [docs/measurements.md](docs/measurements.md). **Raw data:** [runs/](runs/).
 
-This repository is DGX sPLIce as it runs in production: every number we measured on it, the tools that measured them,
-the raw result files and the code for every piece. Two things are not in this commit yet: the prefix tier's code, which
-follows in the next push, and the ported suites and raw files behind the 2026-10-31 runs of the other builds' own
-benchmarks (llama-benchy and tool-eval-bench are public and were run unmodified; their raw files are not in this commit
+This repository is DGX sPLIce as it ran in production until November 2026: every number we measured on it, the tools that measured them,
+the raw result files and the code for every piece. Two things are not in it: the prefix tier's code, and the ported suites and raw files behind the 2026-10-31 runs of the other builds' own
+benchmarks (llama-benchy and tool-eval-bench are public and were run unmodified; their raw files are not here
 either). Issues, measurements on your own hardware and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Hugging Face:** [card](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) ·
@@ -569,7 +570,7 @@ Everything the published numbers ran on, and where it is:
 | drafter weights | the checkpoint's own DSpark layers, extracted byte for byte (4,755 tensors) for the x86 host; nothing extra to download | [offload/dspark/TRANSFER.md](offload/dspark/TRANSFER.md), [offload/dspark/TENSORS.md](offload/dspark/TENSORS.md) |
 | step by step | cabling, image, launcher, weights, x86 services, `dsv41.env`, first start, checks | [docs/install.md](docs/install.md) |
 
-The persistent prefix tier's code follows in the next push ([why](docs/publication.md#prefix-tier-code)); without it
+The persistent prefix tier's code is not published ([why](docs/publication.md#prefix-tier-code)); without it
 the launcher prints `MATTER OFF (config-missing)` and serves the configuration above unchanged.
 
 ## Quick start

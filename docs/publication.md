@@ -14,7 +14,7 @@ what was taken, dropped and rewritten, by count and path.
 | `RUNBOOK.md`, `BENCHMARKS.md`, `PHASE1_DONE`, backup copies | an internal runbook (replaced by docs/operations.md), stale numbers, a marker file, backups |
 | benchmark prompts and outputs | never published; `tools/bench.py` generates synthetic prompts and `tools/sparkbench.py` uses sparkDash's public lab prompts instead |
 | model weights | on Hugging Face, see the README |
-| `offload/prefixstore/` except its launcher glue | the persistent prefix tier follows in the next push; see [below](#prefix-tier-code) |
+| `offload/prefixstore/` except its launcher glue | the persistent prefix tier is not published; see [below](#prefix-tier-code) |
 
 ## Rewritten
 
@@ -37,8 +37,7 @@ Engram and drafter overlays, and the scripts that stage them. Nothing here ships
 The persistent prefix tier (`offload/prefixstore/`: the overlay for patches 0100-0106, its builder, its configuration and
 its tests) is not in this commit. Three of its overlay files carry internal machine and folder names in comments and
 in one constant, and the staging script checks each overlay file against a pinned sha256, so publishing them rewritten
-would ship a tier that refuses its own pins. The fix is being made at the source; the files are re-pinned there and
-the tier is published in the next push, byte for byte.
+would ship a tier that refuses its own pins. The build was retired before that was resolved, so the tier is not published.
 
 What is here now: the measurements ([docs/measurements.md](measurements.md#persistent-prefix-tier-2026-10-30-and-2026-10-31-production-ebc29ed8)),
 the design ([docs/architecture.md](architecture.md#persistent-prefix-tier)) and the launcher glue that `serve.sh`
