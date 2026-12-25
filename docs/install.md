@@ -2,7 +2,9 @@
 
 This is how DGX sPLIce is put together in production, in the order it has to happen. Machine names are roles:
 `sparkhead` (rank 0, runs the API), `sparkworker` (rank 1) and `x86host` (Engram server and drafter worker). The
-addresses are the ones in [dsv41.env](../dsv41.env); replace them with your own. Every component README under
+addresses are the ones in [dsv41.env](../dsv41.env); replace them with your own. Card ids (`GPU-00000001-…` and the like) are
+placeholders: put in what `nvidia-smi -L` shows on your x86 host. Some helper scripts read `~/.config/dsv41/paths.sh`, a
+settings file of ours; an empty file is enough for them. Every component README under
 `offload/` has more detail and its own rollback; this page links to them where they matter.
 
 Allow a day for the first build. Most of it is downloads (about 400 GB per Spark) and the x86 host's two copies.
