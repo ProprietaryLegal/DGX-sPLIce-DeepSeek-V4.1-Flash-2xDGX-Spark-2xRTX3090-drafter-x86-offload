@@ -16,12 +16,12 @@ fallback, P-3 stall detection, P-4 respawn, P-6 shutdown); evidence in R3-PROMOT
 | `dsv41.env` OFFLOAD_DSPARK_ENV | configuration D, synchronous rounds | the same + `ASYNC=1 ASYNC_PROXY=process ASYNC_SPIN_US=50 ASYNC_NAP_US=20 ASYNC_RESPAWNS=3 ASYNC_RESPAWN_RESET_S=3600` (all `VLLM_DSPARK_REMOTE_` prefixed); the sync line stays, commented, as the rollback (`dsv41.env.patch`) |
 | `start.sh` | — | one warm-up request after the serve answers, when ASYNC=1 (`start.sh.patch`, `offload/launch/warmup_serve.sh`) |
 | remote_dspark package (staged by `stage_overlay.sh` from the checkout) | 6aa71ca's | the merged R3 package |
-| x86host worker | `dsv41-dspark-worker` (one card, GPU-c4e7a371), `current -> d275f6b` | `dsv41-dspark-worker-tp2-prod` (pair c4e7a371 + 7744b44b), `current -> <merged commit>`, prebuilt p2p (`p2p-prebuilt.txt`) |
+| x86host worker | `dsv41-dspark-worker` (one card, GPU-00000002), `current -> d275f6b` | `dsv41-dspark-worker-tp2-prod` (pair 00000002 + 00000001), `current -> <merged commit>`, prebuilt p2p (`p2p-prebuilt.txt`) |
 | unchanged | model, image, KV 6 GiB/rank, Engram (B), CUDA_MODULE_LOADING lazy, hostflag.c (sha256 10490b58…, aarch64 pin 0ada6aee…), Spark libofl pin 4daef6c2…, x86host libofl pin 9f11b6e8…, venv `~/dsv41-offload/o2/venv` (same torch 2.10.0+cu126 and exllamav3 ext hashes as lane E's measured venv) | |
 
 The patches apply cleanly to main 6aa71ca (`git apply --check`, checked 2026-10-23).
 
-Decisions the coordinator owns before applying (R3 open questions): GPU-7744b44b leaves the development pool for good
+Decisions the coordinator owns before applying (R3 open questions): GPU-00000001 leaves the development pool for good
 (lanes such as N2 need pair windows instead); `offload/launch/pair_window.sh close` restarts the one-card unit, which
 `Conflicts=` with the TP2 production unit, so after promotion it must not be used unchanged.
 
@@ -91,11 +91,11 @@ bash worker/run/prod_tp2.sh check <commit>          # CHECK OK except "current -
 ## The production window (about 10 min of serve downtime)
 
 1. sparkhead: `cd ~/dsv41-deploy-offload && offload/launch/window.sh open "promote D-async + TP2"`.
-2. x86host, pair window (`offload/launch/pair_window.sh open coordinator hold`; nothing else on GPU-7744b44b). Qualify
+2. x86host, pair window (`offload/launch/pair_window.sh open coordinator hold`; nothing else on GPU-00000001). Qualify
    the promoted p2p binary on the pair, with the prebuilt path the unit uses:
    ```
    cd ~/dsv41-offload/prod/dspark-worker/<commit>/offload/dspark
-   CUDA_VISIBLE_DEVICES=GPU-c4e7a371-d8a8-ebf0-918c-da3e38c87a93,GPU-7744b44b-8a13-b06d-a67e-f958fd74b8fc \
+   CUDA_VISIBLE_DEVICES=GPU-00000002-0000-0000-0000-000000000000,GPU-00000001-0000-0000-0000-000000000000 \
    DSPARK_P2P_PREBUILT=$HOME/dsv41-offload/prod/dspark-worker/p2p \
      ~/dsv41-offload/o2/venv/bin/python -m pytest -q -s worker/tests/test_p2p.py "worker/tests/test_tp2.py::test_pair_equals_emulation"
    ```
@@ -104,7 +104,7 @@ bash worker/run/prod_tp2.sh check <commit>          # CHECK OK except "current -
    && systemctl --user enable --now dsv41-dspark-worker-tp2-prod`; wait for the ready line in
    `~/dsv41-offload/prod/logs/dspark-worker.log` and `tp 2` in `~/dsv41-offload/prod/run/dspark-worker.status.json`
    (window 4: ready 68.6 s after start). End the pair window without `pair_window.sh close` (it would restart the
-   one-card unit, which `Conflicts=` with this one): `rm ~/dsv41-offload/PAIR_OK`; keep GPU-7744b44b out of lane use
+   one-card unit, which `Conflicts=` with this one): `rm ~/dsv41-offload/PAIR_OK`; keep GPU-00000001 out of lane use
    from now on (the coordinator's decision how: keep `dsv41-pairhold` holding both locks, or retire the lock file).
 4. sparkhead: `cd ~/dsv41-deploy && ./stop.sh && ./start.sh` (stages the R3 package and the hostflag pin; lazy
    start about 6 min; the last start.sh line is `warm-up request: N s (prompt_tokens:... completion_tokens:32)`).

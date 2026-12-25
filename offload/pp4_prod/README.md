@@ -1,7 +1,7 @@
 # PP4 production layer (sampled K2 drafting)
 
-NDM 2026-10-28: "INSTALL IT WITHOUT DOING TESTING. We will test after install. Just save a ROLLBACK so that if it
-performs terribly, we can roll back to a setting withotu it." Plan: `documents/plans/2026-10-28_pp4-install.md`.
+Decided by the owner on 2026-10-28: install first and test afterwards, with a saved way back in case it
+performs badly. Plan: `documents/plans/2026-10-28_pp4-install.md`.
 
 PP4 = the qualified Round 18 `76e2e21` (admission `PP4-76e2e21c-admission-W-20261028T034416Z`): the x86host drafter
 samples top-32 proposals from q, the Sparks verify them with standard rejection sampling, at a fixed verify window of 5

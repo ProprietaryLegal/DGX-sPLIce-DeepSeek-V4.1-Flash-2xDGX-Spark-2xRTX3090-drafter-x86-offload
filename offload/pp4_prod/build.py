@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PP4-INSTALL (NDM 2026-10-28): compose the PP4 sampled-drafting overlay into ONE content-addressed tree.
+"""PP4-INSTALL (the owner, 2026-10-28): compose the PP4 sampled-drafting overlay into ONE content-addressed tree.
 
 CPU only. Reads git objects of pinned commits (never a working tree, never GIT_DIR & co.) and writes `overlay/` +
 `MANIFEST.json` beside this file:

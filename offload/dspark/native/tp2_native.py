@@ -12,7 +12,7 @@ Arms (``ArmConfig``; presets in ARMS):
   wo_a_qdq  True: act_quant(o) before the wo_a einsum (model.py) | False: bf16 o (the engine's W8A16 branch)
   combine   "official": per-slot fp32 partials all-reduced, each expert rounded to bf16, ascending-id fp32 sum, +
             bf16 shared, bf16 (MoE.forward) | "fused": one fp32 sum per rank, one all-reduce, one bf16 rounding
-  head      "k6" only so far (the target-shared head stays as deployed: NDM's first condition); the BF16 head arm
+  head      "k6" only so far (the target-shared head stays as deployed: the owner's first condition); the BF16 head arm
             is a separate step (NATIVE.md §5)
 
 Everything not listed (embedding, mHC, norms, routing, attention kernel, Markov, confidence) is E's code unchanged.
@@ -89,7 +89,7 @@ ARMS = {
     "native-hybrid": ArmConfig("native-hybrid", experts="packed", dense="bf16", **OFFICIAL),
     "native-hybrid-s0x": ArmConfig("native-hybrid-s0x", experts="packed", dense="bf16", expanded_stages=(0,),
                                    **OFFICIAL),
-    # NDM §6 second step: the draft-only official BF16 head (fp32 logits) with the exact fp32 Markov bias
+    # Second step of §6 of the brief: the draft-only official BF16 head (fp32 logits) with the exact fp32 Markov bias
     "native-hybrid-head": ArmConfig("native-hybrid-head", experts="packed", dense="bf16", head="bf16", **OFFICIAL),
     "native-expanded-head": ArmConfig("native-expanded-head", experts="expanded", dense="bf16", head="bf16",
                                       **OFFICIAL),

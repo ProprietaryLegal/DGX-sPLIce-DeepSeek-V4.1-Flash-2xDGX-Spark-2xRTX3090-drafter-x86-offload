@@ -75,7 +75,7 @@ and the reviewed `offload/kvpack` helper/overlay; do not merge the entire
 experiment branch into main. Recheck current production files and async package:
 
 ```bash
-source ~/.config/ndm/paths.sh
+source ~/.config/dsv41/paths.sh
 git log -4 --oneline main
 git apply --check offload/promote/k1/dsv41.env.327680.patch offload/promote/k1/start.sh.patch
 CUDA_VISIBLE_DEVICES='' python3 -m pytest -q -p no:cacheprovider offload/promote/k1/test_promotion.py
@@ -180,7 +180,7 @@ window alone does not pause API clients.
 
 S18 did **not** approve R5. Cold prefill rose **35.45% at 150K** (93.36 versus
 68.92 seconds) and **35.79% at 32K** (19.76 versus 14.55 seconds); corruption
-waves slowed 22–32%. This breaks NDM's approximately 5% speed-loss rule even
+waves slowed 22–32%. This breaks the owner's approximately 5% speed-loss rule even
 though decode and long-context correctness passed. The cause is unproven. Keep
 this form for later investigation and a new explicit final R5 PROMOTE receipt.
 

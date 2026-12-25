@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UPSTREAM-INSTALL (NDM 2026-10-28): compose the upstream overlay files into ONE content-addressed tree.
+"""UPSTREAM-INSTALL (the owner, 2026-10-28): compose the upstream overlay files into ONE content-addressed tree.
 
 CPU only. Reads git objects of the pinned source commits (never a working tree, never GIT_DIR & co.), checks every
 file against its pinned sha256, and writes `overlay/` + `MANIFEST.json` beside this file:

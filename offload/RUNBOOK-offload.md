@@ -20,15 +20,15 @@ Where: sparkhead `~/dsv41-deploy` = production checkout (`main`); `~/dsv41-deplo
 ```bash
 # on sparkhead, experiment checkout
 cd ~/dsv41-deploy-offload && git pull --ff-only 2>/dev/null || true   # (Controller pushes offload-x86host here)
-offload/launch/window.sh open "<purpose>"   # waits for an idle serve, writes ~/dsv41-deploy/HOLD (pauses the drafting client K24),
-                                             # placeholder `vllm serve [DSV41-OFFLOAD hold]` on both nodes (NVO drama3 waiter)
+offload/launch/window.sh open "<purpose>"   # waits for an idle serve, writes ~/dsv41-deploy/HOLD (pauses the drafting client),
+                                             # placeholder `vllm serve [DSV41-OFFLOAD hold]` on both nodes (another client's waiter)
 offload/launch/start_exp.sh offload/launch/configs/<CONFIG>.env      # stops the serve, starts <CONFIG> on :8001
 # ... measure (Controller): offload/bench/suite.sh <LABEL> http://HEAD_IP:8001 offload/results/<LABEL> [stages]
 cd ~/dsv41-deploy && ./stop.sh && ./start.sh                         # production back on :8000 (tested rollback)
 cd ~/dsv41-deploy-offload && offload/launch/window.sh close          # refuses unless :8000 serves /srv/dsv41/legal-v2a
 ```
 
-Tell the drafting-client orchestrator session when a window opens and closes (it honours HOLD; a running K24 job finishes
+Tell the drafting client when a window opens and closes (it honours HOLD; a running job finishes
 unless drained).
 
 ## Remote Engram (B)

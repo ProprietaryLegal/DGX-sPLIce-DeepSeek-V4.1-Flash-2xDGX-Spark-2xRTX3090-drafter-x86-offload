@@ -171,7 +171,7 @@ reserved from those temporaries; the host peak is lane E's (identity verificatio
 * Choice: bf16 operands everywhere (both exact for the weights; bf16 has the range for the activations); fp16 only for
   code-domain operands with fp32 scale application. Router bias, gate scores, Markov bias, head logits: fp32.
 
-## 7. Measured (2026-10-23 04:19-04:55Z, GPU-7744b44b, 325 W owner cap, SM 1695-1980 MHz; results in offload/results/n1/)
+## 7. Measured (2026-10-23 04:19-04:55Z, GPU-00000001, 325 W owner cap, SM 1695-1980 MHz; results in offload/results/n1/)
 
 Per card, one TP2 rank alone (solo rank 0: the rank's real shards and kernels, collectives replaced by same-shape
 stand-ins), 8 slots, 327,680 positions, graphs for B 1-4 x n_out 4/5 + inserts 8-128:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PP4-INSTALL (NDM 2026-10-28): put the PP4 layer into a production dsv41.env, by exact anchors.
+"""PP4-INSTALL (the owner, 2026-10-28): put the PP4 layer into a production dsv41.env, by exact anchors.
 
 CPU only. The layer is the same on any production that mounts K1's model_runner.py and one remote_dspark package
 (prod/upstream-all a0006fc, or the matter promotion on top of it): the PP4 switches go at the end of OFFLOAD_DSPARK_ENV,
@@ -90,7 +90,7 @@ def compose(text: str, manifest: dict[str, object], stage_id: str) -> str:
     lines[i] = 'OFFLOAD_DOCKER_ARGS="' + ' '.join(f'-v {m}' for m in out) + '"\n'
     note = (f'# NOUT-TRIM ({" ".join(removed)}) is off while PP4 is on: a fixed window of 5 leaves it nothing to cut, and\n'
             '# PP4\'s remote package carries no trim (gpu_worker.py\'s hand-off is inert without it).\n') if removed else ''
-    lines += [MARKER + '(NDM 2026-10-28, documents/plans/2026-10-28_pp4-install.md): sampled K2 drafting, PP4 Round18\n',
+    lines += [MARKER + '(the owner, 2026-10-28, documents/plans/2026-10-28_pp4-install.md): sampled K2 drafting, PP4 Round18\n',
               f'# {str(manifest["pp4_commit"])[:7]} (the qualified admission\'s bytes). OFFLOAD_DSPARK_ENV ends with the PP4 '
               'switches (fixed window 5,\n',
               '# adaptive window and confidence depth off, sampled top-32 proposals on). OFFLOAD_DOCKER_ARGS mounts the '

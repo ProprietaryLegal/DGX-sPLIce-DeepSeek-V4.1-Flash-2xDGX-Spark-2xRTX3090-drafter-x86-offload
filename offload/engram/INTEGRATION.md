@@ -31,7 +31,7 @@ rank with 2 × 13 MB NIC-registered staging. Any gain is lookup latency.
   - in the engine's own `ParallelEngramEmbedding`, where the overlay with remote rows gives bf16 outputs bit-identical
     to the image's disk path, for layers 1 and 14, TP ranks 0 and 1 (`tests/test_overlay_module.py`).
 - Spin-mode stream memops, stream ordering, CUDA graph replay and failure injection (frozen, killed and restarted
-  server) are proven **on an RTX 3090 (x86_64, x86host GPU-240876ad), not on GB10.** The GB10 proof is the first boot
+  server) are proven **on an RTX 3090 (x86_64, x86host GPU-00000004), not on GB10.** The GB10 proof is the first boot
   below. Two things differ on GB10, and neither is new to this container:
   - The NIC registration of `cudaHostRegister`ed anonymous memory is exactly how the production RDMA ring
     (vllm_exl3_moe `pinned()`) allocates its buffers.

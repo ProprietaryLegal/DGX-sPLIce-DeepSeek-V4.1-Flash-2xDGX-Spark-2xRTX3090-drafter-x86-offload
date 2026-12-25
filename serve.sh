@@ -38,7 +38,7 @@ export SPEC='{"method":"dspark","num_speculative_tokens":5,"num_speculative_toke
 # (one loud line + logs/matter-state); OFF adds nothing, so everything below is then exactly the pre-matter production.
 . "$(cd "$(dirname "$0")" && pwd)/offload/prefixstore/production/matter_serve.sh"
 matter_block
-# PP4-INSTALL (NDM 2026-10-28): sampled K2 drafting verifies a fixed window of 5 (its remote speculator refuses a
+# PP4-INSTALL (the owner, 2026-10-28): sampled K2 drafting verifies a fixed window of 5 (its remote speculator refuses a
 # dynamic schedule in sampled mode). dsv41.env PROD_PP4 selects it; offload/pp4_prod/verify_running.sh checks it on both ranks.
 [ -z "${PROD_PP4:-}" ] || export SPEC='{"method":"dspark","num_speculative_tokens":5}'
 # keep the background long-prefill threshold <= MAX_BATCH / 4, otherwise background prefills can fill a whole step and a

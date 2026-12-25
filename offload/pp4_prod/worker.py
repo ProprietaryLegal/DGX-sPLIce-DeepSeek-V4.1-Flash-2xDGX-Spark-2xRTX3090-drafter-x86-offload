@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PP4-INSTALL (NDM 2026-10-28): the x86host side of PP4 production, as text only.
+"""PP4-INSTALL (the owner, 2026-10-28): the x86host side of PP4 production, as text only.
 
 The TP2 production unit `dsv41-dspark-worker-tp2-prod.service` keeps its own unit file. PP4 adds ONE drop-in
 (50-pp4.conf) that runs the qualified sampled K2 worker: release 76e2e21 (prod_tp2.sh stage), the user miniconda
@@ -51,7 +51,7 @@ def sha(text: str) -> str:
 def render_dropin() -> str:
     """systemd drop-in for the existing TP2 production unit: everything not named stays the unit's own."""
     attest = f'{RUNTIME}/attest.sh'
-    locks = '%h/dsv41-offload/locks/gpu-c4e7a371.lock %h/dsv41-offload/locks/gpu-7744b44b.lock'
+    locks = '%h/dsv41-offload/locks/gpu-00000002.lock %h/dsv41-offload/locks/gpu-00000001.lock'
     return '\n'.join((
         f'# PP4-PROMOTE {PP4_ID}: sampled K2 drafting from qualified bytes (pp4_promote_switch.py render-dropin).',
         '# Rollback: remove exactly this file (hash-checked), daemon-reload, restart through prod_window.sh.',

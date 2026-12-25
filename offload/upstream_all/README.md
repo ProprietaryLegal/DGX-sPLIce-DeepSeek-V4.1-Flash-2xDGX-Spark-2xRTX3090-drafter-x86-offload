@@ -1,7 +1,7 @@
-# UPSTREAM-ALL: every author-proven upstream optimization, installed together (NDM 2026-10-28)
+# UPSTREAM-ALL: every author-proven upstream optimization, installed together (the owner, 2026-10-28)
 
 Plan: `documents/plans/2026-10-28-UPSTREAM-INSTALL.md` (e74e59d on offload-x86host). Branch `prod/upstream-all`, built on
-production 596ba1c. NDM: "Flip them all on, install them, and run them. I trust the upstream documentation."
+production 596ba1c. The owner decided to install all of them and switch them on, on the strength of the upstream documentation.
 
 | # | Item (author's serve_example.sh line) | Where | Switch / value |
 |-|-|-|-|
@@ -15,7 +15,7 @@ production 596ba1c. NDM: "Flip them all on, install them, and run them. I trust 
 | 8 | CPU pinning (U:74) | image | `EXL3_CPU_PIN=5-9,15-19` (serve.sh); the RDMA poller still self-pins to CPU 14 |
 | 9 | 0067 VOR/SWA fused (U:75) | overlay `swa_fused.py`, `sparse_swa.py`, `model_state.py` | `VLLM_DSV41_VOR_FUSED=1` |
 | 10 | 0085b idle cache release (README:581/598) | overlay `engine/core.py`, `worker/gpu_worker.py` | `VLLM_DSV41_RELEASE_TOKENS=131072` |
-| 11 | NOUT-TRIM: remote form of 0066 MARKOV_TRIM (NDM /goal item 3, `offload/nout_trim`) | overlay `remote_dspark/` (6 files) + the `worker/gpu_worker.py` hand-off | `VLLM_DSPARK_REMOTE_N_OUT=window` (OFFLOAD_DSPARK_ENV) |
+| 11 | NOUT-TRIM: remote form of 0066 MARKOV_TRIM (the owner, goal item 3, `offload/nout_trim`) | overlay `remote_dspark/` (6 files) + the `worker/gpu_worker.py` hand-off | `VLLM_DSPARK_REMOTE_N_OUT=window` (OFFLOAD_DSPARK_ENV) |
 
 Shared files: `scheduler.py` = 0091 on 0075 (`offload/upfix/overlay-0075`, 079986917d); `model_state.py` = 0067 + 0075
 (1e0ce91d: the three-way merge of UP3's vor and UP2's replay files differs only by the two import lines, both kept).
