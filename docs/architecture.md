@@ -51,10 +51,9 @@ step time than synchronous rounds, TTFT at parity, no watchdog fires (2026-10-23
 
 ## Persistent prefix tier
 
-The tier adds a secondary KV tier on each Spark's NVMe behind vLLM's offloading connector (patches 0100-0106). Its code
-(`offload/prefixstore/`) follows in the next push, byte for byte as it runs ([why](publication.md#prefix-tier-code));
-this commit carries the launcher glue, which serves without the tier when the tier's configuration is absent. It is
-built so that one tenant's long documents never reach another:
+The deployed tier stored KV on each Spark’s NVMe behind vLLM’s offloading connector (patches 0100–0106).
+This release contains the [launcher only](publication.md#prefix-tier-code). It starts without the tier when the configuration is absent.
+The deployed tier isolated tenants as follows.
 
 - **Opt in.** A request is stored or read only when its `kv_transfer_params` carry a 64-hex namespace and
   `persist: true`. Untagged requests are never stored and bypass the connector entirely (patch 0106).

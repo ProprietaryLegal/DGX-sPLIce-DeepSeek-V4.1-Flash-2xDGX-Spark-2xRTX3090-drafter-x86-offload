@@ -37,7 +37,7 @@ cap is not expected to have changed the numbers; this was not tested separately.
 
 - **Decode wave:** N streams released together, the lab prompt for the type, `max_tokens` = `min_tokens` = 400 with
   `ignore_eos`, `top_p` 1, after a 32-token warm-up request. Prose: one hash-map explanation prompt (each stream gets a
-  unique first line). Code: one different Python task per stream. Structured: "Count from 1 to 200", numbers only.
+  unique first line). Code: one different Python task per stream. Structured output used a counting task.
 - **Per-stream tok/s** = (completion tokens - 1) / (last token time - first token time). **Total tok/s** = all decoded
   tokens of the wave / (latest last token - earliest first token).
 - **Accepted per round** = accepted draft tokens / draft rounds from the server's `/metrics` counters around the wave.
@@ -209,14 +209,7 @@ Other builds' published quality numbers (their own test sets unless stated; not 
 | bertholomus, EXL3 2.52 bpw | own 122-row set, full vocabulary: short rows 0.1305 / 92.01 %, tool calls 0.5948 / 79.43 %, long rows 0.2876 / 87.07 % |
 | MiaAI-Lab, EAQ v1.1 2.9 bpw | no KLD, top-1 or tool-call numbers; indexer-selection agreement 403,560 of 403,560 rows at 16K-32K |
 
-**Same-test comparison: pending.** We are scoring bertholomus's 2.5 bpw weights (`b8054f70`) and MiaAI's EAQ v1.1 2.9 bpw
-weights on our two panels with the same tool. Results will replace this table:
-
-| Panel | Served (ours) | bertholomus 2.5 bpw | MiaAI EAQ 2.9 bpw |
-|-|-|-|-|
-| general, KLD / top-1 | 0.0204 / 95.91 % | pending | pending |
-| agentic (tool calls), KLD / top-1 | 0.0184 / 95.88 % | pending | pending |
-| legal, KLD / top-1 | 0.0303 / 96.85 % | pending | pending |
+The project published no scores for bertholomus’s 2.5 bpw weights (`b8054f70`) or MiaAI’s EAQ v1.1 2.9 bpw weights on these two panels. The table above reports the served weights and the HeNryous baseline.
 
 ## How the court-opinion cells were measured
 
@@ -298,10 +291,6 @@ stored in an earlier trial and is no longer in GPU memory.
 Fault cases (a corrupted CRC, a corrupted sidecar file, a truncated block file) each fell back to recomputing the prompt:
 one `load_failed` each, no tokens lost, correct output. Lowest `MemAvailable` during the window: 6.3 GB on each Spark.
 Requests opt in to storage with a namespace tag; untagged requests are not stored and skip the tier entirely (patch 0106).
-
-First reload after a restart in production, 2026-10-31: on the first request after an engine restart (GPU prefix cache
-empty), 102,528 of the request's 107,821 prompt tokens (95.1 %) were read back from the NVMe tier instead of being
-prefilled again, with 0 read misses. Counts only: it was private traffic, so no timing or content is published.
 
 Reload across production restarts, 2026-10-31, on a synthetic test prompt: a 5,050-token prompt, tagged for storage, was
 sent at 06:21 UTC with nothing cached (0 cached tokens; 10.2 s). Production then restarted twice: into the profiler

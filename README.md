@@ -6,13 +6,10 @@
 
 Built by **Nick Mermiges, Esq.**, founder of [PLI Labs](https://proprietarylegal.ai/labs.html) · [proprietarylegal.ai](https://proprietarylegal.ai)
 
-DGX sPLIce (the PLI is Proprietary Legal Intelligence) is our name for this build: DeepSeek V4.1 Flash served across two DGX Sparks, spliced with an x86 box that drafts tokens for them.
-
-DeepSeek-V4.1-Flash-1017 (EXL3, 2.75 bpw) served by vLLM across two NVIDIA DGX Spark / GB10 nodes in tensor parallel. A third,
-ordinary x86 machine does two jobs for them: it holds the Engram tables in RAM and serves them over RDMA, and it runs the
-DSpark speculative drafter on a pair of RTX 3090s. The memory this frees on the Sparks goes to KV cache, a pool of 1,934,490
-tokens. A persistent prefix tier on the Sparks' NVMe let a long prompt be read back after a restart instead of prefilled
-again; its code is not in this repository.
+DGX sPLIce ran DeepSeek-V4.1-Flash-1017 (EXL3, 2.75 bpw) with vLLM across two NVIDIA DGX Sparks.
+An x86 machine held the Engram tables in RAM, served their rows over RDMA and ran the DSpark drafter on two RTX 3090s.
+That freed space on the Sparks for a KV cache of 1,934,490 tokens. The persistent cache could reload a long prompt after a restart.
+This release includes its measurements and launcher only.
 
 <table>
 <tr>
@@ -24,7 +21,7 @@ again; its code is not in this repository.
 </tr>
 </table>
 
-<sub>sparkDash protocol re-implemented in <a href="tools/sparkbench.py">tools/sparkbench.py</a>, production commit <code>ebc29ed8</code>, 2026-10-31, both Sparks at a 2,300 MHz clock cap, 3 repeats, median. Raw file: <a href="runs/2026-10-31-sparkdash-protocol-ebc29ed8.json">runs/</a>. llama-benchy: 0.4.0 from PyPI, unmodified, api latency mode, 2026-10-31; PILCOTHINK's grid from NVIDIA forum topic 386574, post 5. Quality: sudoingX's <code>p4_kld.py</code> panel, agentic domain.</sub>
+<sub>sparkDash protocol re-implemented in <a href="tools/sparkbench.py">tools/sparkbench.py</a>, production commit <code>ebc29ed8</code>, 2026-10-31, both Sparks at a 2,300 MHz clock cap, 3 decode repeats, median. Prefill used 3 repeats through 32K, 2 at 64K and 128K and 1 at 256K. Raw file: <a href="runs/2026-10-31-sparkdash-protocol-ebc29ed8.json">runs/</a>. llama-benchy: 0.4.0 from PyPI, unmodified, api latency mode, 2026-10-31; PILCOTHINK's grid from NVIDIA forum topic 386574, post 5. Quality: sudoingX's <code>p4_kld.py</code> panel, agentic domain.</sub>
 
 - **95.9 % top-1 agreement with the original model on real tool-call turns** (KLD 0.018; weights by HeNryous).
   <sub>p4_kld, sudoingX's panel, agentic domain, 2026-10-21 · [quality](#quality)</sub>
@@ -44,11 +41,9 @@ again; its code is not in this repository.
   token in 124.2 s (HeNryous: 152 s for 314K, on its older v4i image); Elevatormusic's ORCHID needle 1.44-1.48x faster
   than TensorFold; tonyd2wild's v41bench prefill at its 128K target +10.8 % over TensorFold TP2.
   <sub>production `ebc29ed8`, 2026-10-31 · [their benchmarks](#the-other-builds-own-benchmarks-run-on-dgx-splice)</sub>
-- **Long prompts survive a restart**: a 150K-token prompt comes back from the NVMe tier in 2.58 s instead of 58.6 s of
-  prefill; in production, the first request after a restart read 95.1 % of its 107,821-token prompt from the tier, and a
-  5,050-token synthetic prompt stored before two engine restarts came back after them with 4,992 tokens (98.9 %) from the
-  tier, in 2.0 s against 10.2 s uncached. The tier's code follows in the next push ([why](docs/publication.md#prefix-tier-code)); the measurements are
-  here now.
+- **Long prompts survived a restart.** In the test store a 150K-token prompt loaded from NVMe in 2.58 s against 58.6 s cold.
+  After two restarts, a synthetic 5,050-token test recovered 4,992 tokens (98.9 %) in 2.0 s against 10.2 s uncached.
+  The [publication notes](docs/publication.md#prefix-tier-code) explain why the storage code was left out.
   <sub>2026-10-30 test store, 6 trials; 2026-10-31 production counts and synthetic reload · [prefix tier](docs/measurements.md#persistent-prefix-tier-2026-10-30-and-2026-10-31-production-ebc29ed8)</sub>
 
 We also lose on several rows, and the [head-to-head](#head-to-head) and
@@ -64,15 +59,15 @@ prompt, a short request behind a long prompt or beside background prefills (our 
 from this checkout and mounts them read-only. **Install:** [docs/install.md](docs/install.md), step by step. **Numbers:**
 [docs/measurements.md](docs/measurements.md). **Raw data:** [runs/](runs/).
 
-This repository is DGX sPLIce as it ran in production until November 2026: every number we measured on it, the tools that measured them,
-the raw result files and the code for every piece. Two things are not in it: the prefix tier's code, and the ported suites and raw files behind the 2026-10-31 runs of the other builds' own
-benchmarks (llama-benchy and tool-eval-bench are public and were run unmodified; their raw files are not here
-either). Issues, measurements on your own hardware and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+PLI Labs retired DGX sPLIce on November 5, 2026. This archive includes the serving code, the sparkDash port and its raw result file.
+The persistent cache implementation, the other benchmark ports and their raw runs were never published here.
+The llama-benchy and tool-eval-bench runs used the public tools. Their results appear below as tables only.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to report a result or contribute a change.
 
 **Hugging Face:** [card](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) ·
 [served weights](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark) ·
 [collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
-· **Research archive:** [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) (every experiment branch)
+· **Research archive:** [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) (October 27 snapshot)
 
 <!-- pli:blurb:start -->
 
@@ -85,7 +80,7 @@ either). Issues, measurements on your own hardware and pull requests are welcome
 How closely the quantized weights follow the original DeepSeek-V4.1-Flash-1017, measured with sudoingX's `p4_kld.py`
 (DeepSeek's reference implementation run over the original checkpoint and over the quant, teacher-forced on the same
 tokens). KLD is KL(original || quant), lower is better; top-1 is the share of positions where both pick the same token.
-The weights are **HeNryous's** 2.75 bpw EXL3 build; we serve a legal-weighted allocation of it that re-encodes 1,414 of
+The weights are **HeNryous's** 2.75 bpw EXL3 build; we served a legal-weighted allocation of it that re-encodes 1,414 of
 its 15,360 routed experts at the same total size, and both columns are shown.
 
 | Test (scored assistant positions) | Served: legal-weighted allocation | [HeNryous 2.75 bpw](https://huggingface.co/HeNryous/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-DGX-Spark) `86f85253` |
@@ -99,21 +94,20 @@ What the other builds publish, on their own test sets (not directly comparable w
 | Build | Tool-call turns | General text |
 |-|-|-|
 | [bertholomus](https://huggingface.co/bertholomus/DeepSeek-V4.1-Flash-1017-EXL3-2.5bpw), EXL3 2.52 bpw | KL 0.5948 / 79.43 % (own set, full vocabulary) | short rows 0.1305 / 92.01 % |
-| [MiaAI-Lab](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks), EAQ v1.1 2.9 bpw | not published | not published (indexer-selection agreement 403,560 of 403,560 rows) |
+| [MiaAI-Lab](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/0e7d421eb4797d98dc781dad764b8f86d34118ae), EAQ v1.1 2.9 bpw | not published | not published (indexer-selection agreement 403,560 of 403,560 rows) |
 | [sudoingX](https://github.com/sudoingX/dgx-spark-deepseek-v41) v2.0, EXL3 2.8 bpw | KLD **0.0175** on the same panel as ours, closer than ours | 0.0198 / 95.94 %, same panel |
 
-Our KLD keeps the original's top-128 tokens plus a tail bucket, so it is a lower bound; bertholomus scores the full
-vocabulary. A same-test run of bertholomus's and MiaAI's weights on our panels is in progress; until then the
-[same-test table](docs/measurements.md#quality-kl-divergence-against-the-original-model) says "pending". These numbers
-measure the weights. Speculative decoding does not change them at temperature 0 as far as the engine's identity tests
-show, and we claim nothing beyond those tests.
+Our KLD keeps the original’s top 128 tokens and a tail bucket, which gives a lower bound. Bertholomus scored the full vocabulary.
+The [panel results](docs/measurements.md#quality-kl-divergence-against-the-original-model) include our served weights and the HeNryous baseline.
+This project published no scores for bertholomus or MiaAI on those same panels. These tests measured the weights. At temperature zero,
+the engine’s identity tests found no change from speculative decoding.
 
 ## Legal agent task: Legora BAR public tax case
 
 [Legora's BAR](https://legora.com/bar) public case ([legora-oss/legora-bar-tax-case](https://github.com/legora-oss/legora-bar-tax-case))
 asks for a full transfer pricing Master File for the Freshworks Group, FY2023, from a 72-file matter folder of about 1.33 M
 tokens, graded on 175 expert-written criteria. One run on this build (2026-11-04, thinking on at effort 50, our open
-agent harness, a Claude Opus 5.5 judge using the rubric's own grading guidance):
+agent harness and an automated judge applying the rubric’s grading guidance):
 
 | | Passed | Score |
 |-|-|-|
@@ -121,9 +115,8 @@ agent harness, a Claude Opus 5.5 judge using the rubric's own grading guidance):
 | Importance-weighted (high 3, medium 2, low 1) | 315 / 421 | 74.8 % |
 | High-importance criteria | 60 / 74 | 81.1 % |
 
-The run took 112 turns and 27.7 minutes, with 87,596 output tokens and no tool errors. The one independent public
-table for this case ([Overfitting Dicta](https://overfittingdicta.com/)) has the frontier models at 48.0-71.4 % unweighted
-(Opus 5.5 Xhigh at 125 / 175). It uses a different, unnamed harness and judge, so read that as "in the same range", not as a ranking.
+The run took 112 turns and 27.7 minutes, with 87,596 output tokens and no tool errors. The [Overfitting Dicta](https://overfittingdicta.com/)
+table reported 48.0–71.4 % unweighted under a different harness and judge. Those scores do not establish a ranking across harnesses.
 Per-theme scores, the misses, the comparison table and its caveats, the harness, every verdict, the model's Master File
 and the full transcript are in [docs/legora-bar.md](docs/legora-bar.md) and [`legora-bar/`](legora-bar/).
 
@@ -137,10 +130,9 @@ also ran at a 2,300 MHz clock cap, MiaAI's at 2,200 MHz. No port row is counted 
 uses its own prompt sets, so its decode rows are **not comparable** with either here; its own benchmark, run on DGX
 sPLIce with the same protocol, is in the [next section](#the-other-builds-own-benchmarks-run-on-dgx-splice).
 
-Our conditions for every row: production `ebc29ed8`, 2026-10-31, both Sparks at a 2,300 MHz clock cap, drafter GPUs at a
-400 W cap (325 W in production; they drew 22-112 W in the samples taken), `max-num-seqs` 4, 3 repeats, median.
+The October 31, 2026 run used `ebc29ed8`, a 2,300 MHz cap on both Sparks, a 400 W cap on the drafters (325 W during normal service, 22–112 W sampled) and `max-num-seqs` 4. Decode figures are medians of three repeats. Prefill used three repeats through 32K, two at 64K and 128K, and one at 256K.
 
-| Metric | **DGX sPLIce** | [MiaAI-Lab](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks) | [bertholomus](https://huggingface.co/bertholomus/DeepSeek-V4.1-Flash-TensorFold-TP2-2xGB10) v0.7.3 | Basis |
+| Metric | **DGX sPLIce** | [MiaAI-Lab](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/0e7d421eb4797d98dc781dad764b8f86d34118ae) | [bertholomus](https://huggingface.co/bertholomus/DeepSeek-V4.1-Flash-TensorFold-TP2-2xGB10) v0.7.3 | Basis |
 |-|-|-|-|-|
 | engine, weights | vLLM 0.31.1.dev0 + overlays, EXL3 2.75 bpw | TensorFold, EAQ 2.9 bpw | TensorFold, EXL3 2.52 bpw (~185 GB) | |
 | extra hardware | x86 host, 2 x RTX 3090 | none | none | |
@@ -177,8 +169,7 @@ far below bertholomus's figure (different prompts, but the gap is large). On pro
 drafted tokens accepted per round, against 4.2-4.5 on code and 4.96 on structured output
 ([decode cells](docs/measurements.md#decode-cells-sparkdash)). A short request sent behind a long cold prompt
 gets its first token only when the long prefill is almost done (34 s against 35 s for the long prompt); MiaAI's engine
-lets such a request in early. We serve at
-most 4 streams and 327,680 tokens; bertholomus serves 8 streams and 1M tokens. We have not run 1M context. Our
+let such a request in early. DGX sPLIce served up to 4 streams and 327,680 tokens. Bertholomus reported 8 streams and 1M tokens. Our
 sparkDash single-stream figures (110.5 code, 66.0 prose) are not a ranking: on bertholomus's kit_bench set b, the
 benchmark most builds publish, we measure 89.9 code and 45.8 prose and trail every build that publishes it
 ([next section](#the-other-builds-own-benchmarks-run-on-dgx-splice)).
@@ -190,7 +181,7 @@ Tool-call fidelity against bertholomus, the other build here that publishes it, 
 differ; sudoingX's 2.8 bpw pack is slightly closer than ours on our own panel. Structured output reaches 322 tok/s at 4
 streams, a row neither other build publishes.
 
-Every cell, every repeat, TTFT, acceptance per draft round, deep-context decode and the clock and temperature log:
+The tables cover TTFT, acceptance per draft round, deep-context decode and the clock and temperature log:
 [docs/measurements.md](docs/measurements.md#sparkdash-protocol-2026-10-31). The raw file:
 [runs/2026-10-31-sparkdash-protocol-ebc29ed8.json](runs/2026-10-31-sparkdash-protocol-ebc29ed8.json). Sources and
 conditions for every other build's number: [docs/comparison.md](docs/comparison.md).
@@ -246,16 +237,14 @@ and with dashtotherock at effort high (92); see [tool-eval-bench](#tool-eval-ben
 | tool-eval-bench 3.0.1 Hard Mode, 104 scenarios, effort max | 96 (200/208) | 0rand, forum 386125 #271 / #288: 97 (202/208); dashtotherock, #307: 97 (202/208) | -1 point | settings differ: `--parallel 8` there, 4 here; #288 at temperature 0.6. [Details](#tool-eval-bench-301) |
 | longest needle | 315,207 tokens, 3/3 (our 327,680 limit) | bertholomus 1,039,836, 3/3; MiaAI 1017 479,012, 3/3 | | a configuration limit |
 
-Draft acceptance explains part of the single-stream gap: on kit_bench's prose prompt the drafter has 1.19 of its 5
-tokens accepted per round, against 2.14 on sparkDash's prose prompt (kit_bench code 3.31, structured 5.0). No other
-build publishes its kit_bench acceptance, so we cannot yet say how much of the gap is the drafter and how much the base
-decode. HeNryous's v21 and v22 `fair_bench` numbers come from scheduler patches (0031, priority-aware prefill
-throttling, plus 0073 and 0074) that we do not run; with chunked prefill at 8,192 tokens, every foreground decode step
-here waits on a background chunk.
+On kit_bench’s prose prompt the drafter averaged 1.19 of 5 tokens accepted per round, against 2.14 on sparkDash’s prose prompt
+(kit_bench code 3.31, structured 5.0). The other reports gave no comparable acceptance counts, so the gap cannot be split
+between drafting and base decode. HeNryous’s v21 and v22 `fair_bench` used scheduler patches 0031, 0073 and 0074.
+Here each foreground decode step waited on a background prefill chunk of up to 8,192 tokens.
 
 One row is withheld, in both directions: our `v41_suite` cold 8K prefill read 1,522.6 tok/s (HeNryous v12: 2,470), but
 that request waited about 2 s before its first token that the same pass's 8,167-token needle (2,586.9 tok/s) did not.
-It is not counted until the delay is explained. Every table, source and commit, plus the different-benchmark prefill
+The delay was unexplained, so we excluded the row. Every table, source and commit, plus the different-benchmark prefill
 rows: [docs/comparison.md](docs/comparison.md#the-other-builds-own-benchmarks-2026-10-31).
 
 ## tool-eval-bench 3.0.1
@@ -264,7 +253,7 @@ rows: [docs/comparison.md](docs/comparison.md#the-other-builds-own-benchmarks-20
 and the tool-calling score most often posted for this model on two Sparks, at `3.0.1.dev7+g887b537` (main; 3.0.1 has no
 tag or PyPI release), run unmodified against production (`ebc29ed8` plus the xgrammar flag of the
 [known issue](#known-issues)) on 2026-10-31, 17:13-17:44 UTC: Hard Mode, 104 scenarios / 208 points, seed 42,
-temperature 0, thinking on, `max_tokens` 16384 (the tool's default), `--parallel 4` (our server runs at most 4 streams).
+temperature 0, thinking on, `max_tokens` 16384 (the tool's default), `--parallel 4` (the server admitted up to 4 streams).
 Same clock, power and request rules as the sections above: every one of its 688 requests carried a fresh `cache_salt`
 and a unique first line, and every one was answered with HTTP 200. Each scenario scores pass 2, partial 1 or fail 0; the
 score is points / 208 x 100.
@@ -355,13 +344,13 @@ prefill and 12-30 % on decode (mean tg); this is the llama-benchy cell at the to
 
 Popular public builds of DeepSeek-V4-Flash and V4.1-Flash on DGX Sparks, with GitHub stars as of 2026-10-31. Their
 numbers are their own, under their own conditions. The last column says which of their benchmarks we have run on DGX
-sPLIce ([results](#the-other-builds-own-benchmarks-run-on-dgx-splice)); the rest are still to be ported.
+sPLIce ([results](#the-other-builds-own-benchmarks-run-on-dgx-splice)); a blank means there is no published result here.
 
 | Repository | Stars | Model | Engine, weights | What it publishes | Run on DGX sPLIce |
 |-|-|-|-|-|-|
 | [MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark](https://github.com/MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark) | 1,505 | V4-Flash | vLLM, DSpark | earlier model | |
 | [tonyd2wild/DeepSeek-v4-Flash-Vision-Exp-DSpark-1M-NVFP4-KV-2x-DGX-Spark](https://github.com/tonyd2wild/DeepSeek-v4-Flash-Vision-Exp-DSpark-1M-NVFP4-KV-2x-DGX-Spark) | 494 | V4-Flash | vLLM, DSpark, NVFP4 KV, 1M | earlier model | |
-| [MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks) | 372 | V4.1-Flash-1017 | TensorFold, EAQ 2.9 bpw | compared above | sparkDash, port |
+| [MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/0e7d421eb4797d98dc781dad764b8f86d34118ae) | 372 | V4.1-Flash-1017 | TensorFold, EAQ 2.9 bpw | compared above | sparkDash, port |
 | [MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks) | 281 | V4.1-Flash | 3-4 Sparks | | |
 | [MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks) | 280 | V4.1-Flash | vLLM, EXL3 2.9 bpw | 1 stream at T=0: 40.2 tok/s | |
 | [tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks](https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks) | 154 | V4.1-Flash-1017 | TensorFold, EXL3 2.9 bpw | 73.1 tok/s at 1 user, 135.8 at 4 (8 categories), 1M | `v41bench`, same protocol |
@@ -378,8 +367,7 @@ sPLIce ([results](#the-other-builds-own-benchmarks-run-on-dgx-splice)); the rest
 | [hisxo/DeepSeek-V4.1-Flash-2x-DGX-Spark](https://github.com/hisxo/DeepSeek-V4.1-Flash-2x-DGX-Spark) | 1 | V4.1-Flash | TensorFold (patched), EXL3 2.9 bpw | 1 stream code / prose / structured 113.4 / 69.3 / 145.1 | |
 | [ZackO2o/DeepSeek-V4.1-Flash-TensorFold-DGXSpark-TP2](https://github.com/ZackO2o/DeepSeek-V4.1-Flash-TensorFold-DGXSpark-TP2) | 1 | V4.1-Flash | TensorFold | code 81.8 tok/s 1 stream, 150.5 aggregate at 4 | |
 
-Builds that serve more streams (8-32) need a larger `max-num-seqs` than our production uses; those rows will be run in a
-separate configuration and labelled as such.
+The project did not run the 8–32 stream sweeps or the 1M needle test. Both exceeded the deployed configuration.
 
 ## Known issues
 
@@ -389,7 +377,7 @@ with `--tool-call-parser deepseek_v41` and the default structured-outputs backen
 calls and strict tools in `auto` mode work, a `pattern` + `maxLength` schema gets the expected HTTP 400, greedy output is
 identical to before (6 prompts, 3 runs each), and a 15-minute health watch passed. The launch file in this repository
 (`offload/launch/dsv41_tp2_offload.sh`) now sets the flag too, in the `vllm serve` arguments after `--tool-call-parser`,
-exactly as production runs it.
+exactly as the deployment did.
 
 - **Symptom.** A request with `tool_choice: "required"` or a named function
   (`{"type": "function", "function": {"name": ...}}`) fails with HTTP 500 before any token is generated, and the engine
@@ -416,22 +404,23 @@ measured before the fix. The same two requests have passed in production since; 
 ## Reproduce
 
 ```bash
+# Set SERVER_URL to the server root (including scheme and port, without /v1), MODEL_ID to its served ID and TOKENIZER to the tokenizer path or Hub ID.
 # MiaAI's sparkDash protocol (decode 1-4 streams, prefill 4K-256K), plus our deep-context and short-behind-long tests
-python3 -I tools/sparkbench.py --url http://<head>:8000 --out runs/my-sparks.json --reps 3 \
+python3 -I tools/sparkbench.py --url "${SERVER_URL:?Set SERVER_URL to the head node URL}" --out runs/my-sparks.json --reps 3 \
     --suites prose-t0,code-t0,structured-t0,prose-t07-think,prose-t1-think,prefill \
     --deep 32768:1,32768:4,131072:1 --interference 2
 # our own cells (T=1, thinking on, 512 tokens, synthetic records) and a MiaAI-conditions profile
 python3 -I tools/bench.py plan --profile all
-python3 -I tools/bench.py run --profile all --url http://<head>:8000 --exact-size \
+python3 -I tools/bench.py run --profile all --url "${SERVER_URL:?Set SERVER_URL to the head node URL}" --exact-size \
     --label my-sparks --note "clock 2300, commit ..." --out runs/my-sparks-bench.json
 # llama-benchy 0.4.0 (PyPI), the three tables above; --tokenizer is the model's tokenizer (a local copy or HF id)
 pip install llama-benchy==0.4.0
-llama-benchy --base-url http://<head>:8000/v1 --model <served model> --tokenizer <tokenizer> --runs 3 \
+llama-benchy --base-url "${SERVER_URL:?Set SERVER_URL to the head node URL}/v1" --model "${MODEL_ID:?Set MODEL_ID}" --tokenizer "${TOKENIZER:?Set TOKENIZER}" --runs 3 \
     --pp 2048 --tg 32 --depth 0 4096 8192 16384 32768 65536 131072 --latency-mode generation --no-cache
-llama-benchy ... --pp 2048 --tg 128 --depth 0 4096 8192 --concurrency 1 2 4 --latency-mode generation --no-cache
-llama-benchy ... --pp 2048 --tg 128 1024 --depth 0 1024 4096
+llama-benchy --base-url "$SERVER_URL/v1" --model "$MODEL_ID" --tokenizer "$TOKENIZER" --runs 3 --pp 2048 --tg 128 --depth 0 4096 8192 --concurrency 1 2 4 --latency-mode generation --no-cache
+llama-benchy --base-url "$SERVER_URL/v1" --model "$MODEL_ID" --tokenizer "$TOKENIZER" --runs 3 --pp 2048 --tg 128 1024 --depth 0 1024 4096
 # tool-eval-bench 3.0.1.dev7 (SeraphimSerapis/tool-eval-bench, main at 887b537), Hard Mode; then the same with "high"
-python3 -m tool_eval_bench run --base-url http://<head>:8000 --model <served model> --backend vllm --hardmode \
+python3 -m tool_eval_bench run --base-url "${SERVER_URL:?Set SERVER_URL to the head node URL}" --model "${MODEL_ID:?Set MODEL_ID}" --backend vllm --hardmode \
     --seed 42 --temperature 0 --parallel 4 --timeout 1800 --json-file teb-max.json --backend-kwargs \
     '{"chat_template_kwargs":{"enable_thinking":true,"thinking":true,"thinking_mode":"enabled","reasoning_effort":"max"},"reasoning_effort":"max"}'
 ```
@@ -441,13 +430,11 @@ server. Lock the GPU clock first
 (`sudo nvidia-smi -lgc 0,2300` on both Sparks) and record it with the result; `tools/node_watch.py` logs clocks,
 temperatures and free memory during a run. Our llama-benchy and tool-eval-bench runs went through a local proxy that
 gave every request a fresh `cache_salt` and a unique first line; without one, turn the server's prefix cache off to
-measure on the same basis. Please send results as a
-[performance report](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/issues/new?template=performance_report.yml).
+measure on the same basis. GitHub requires sign-in to [submit a performance report](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/issues/new?template=performance_report.yml). The [form](.github/ISSUE_TEMPLATE/performance_report.yml) is public.
 
 ## Our own cells: long legal prompts at T=1, thinking on
 
-The sparkDash numbers above use short prompts at temperature 0. Our production work is long documents with thinking on,
-which is the hardest case for a drafter. These cells are measured with temperature 1 (seed 42 + repeat), thinking on
+The short sparkDash prompts above include tests at temperature 0. These longer tests used temperature 1 (seed 42 + repeat), thinking on
 (effort `high`), exactly 512 generated tokens (`ignore_eos`), fresh cache salts, 3 repeats, median; prompts were public
 court opinions and filings cut to size. Production `a0006fc`, 2026-10-28, 2,300 MHz cap, drafter GPUs at 325 W.
 
@@ -462,8 +449,7 @@ court opinions and filings cut to size. Production `a0006fc`, 2026-10-28, 2,300 
 
 The same cells at a 2,150 MHz cap, the persistent prefix tier, capacity (1,934,490 KV tokens; four full-length
 requests fit), the configuration history and a decode-round profile are in [docs/measurements.md](docs/measurements.md).
-Production `ebc29ed8` adds sampled drafting with a fixed 5-token window and the prefix tier to `a0006fc`; its cold 150K
-TTFT (58.59 s) matches the record (57.6 s), and these cells have not yet been re-run on it.
+The later `ebc29ed8` configuration added sampled drafting with a fixed five-token window and the prefix tier. Its cold 150K TTFT was 58.59 s. The archive has no full repeat of this table on that configuration.
 
 ## Server limits and memory
 
@@ -532,7 +518,7 @@ Per-chunk timelines: [docs/measurements.md](docs/measurements.md#where-the-prefi
 | DSpark drafter | x86 RTX 3090 pair | 5 drafted tokens per round, sent back over RDMA | `offload/dspark/worker/`, `offload/pp4_prod/` |
 | async round proxy | CPU process on rank 0 | runs the remote round off the engine thread; watchdog and bounded respawn | `offload/dspark/spark/`, `offload/promote/async-tp2/` |
 | KV page packing | both Sparks | packs KV pages at the 327,680 limit | `offload/kvpack/`, `offload/promote/k1/` |
-| persistent prefix tier | Spark NVMe | stores long-prompt KV per namespace; requests opt in, untagged requests are never stored | launcher glue in `offload/prefixstore/production/`; the tier itself follows in the next push ([why](docs/publication.md#prefix-tier-code)) |
+| persistent prefix tier | Spark NVMe | requests opt in by namespace, untagged requests are never stored | launcher only in `offload/prefixstore/production/` ([why](docs/publication.md#prefix-tier-code)) |
 
 If the x86 host is down, Engram reads fall back to the Sparks' local disk and drafting fails closed to target-only
 rounds: the API keeps serving, slower. [docs/architecture.md](docs/architecture.md) explains each piece, the failure
@@ -548,7 +534,7 @@ paths and the measured effect of each.
 | drafter GPUs | 2 x RTX 3090 24 GB with an NVLink bridge (one card also works), 325 W cap |
 | image | `ghcr.io/henryous/deepseek-v41-1017-dgx-spark:v5` (vLLM 0.31.1.dev0+g6e517b15, linux/arm64, `sha256:8fc2c99a3562...8309e4`), unmodified; our overlays are mounted at start |
 | launcher | [sudoingX/dgx-spark-deepseek-v41](https://github.com/sudoingX/dgx-spark-deepseek-v41) at `cc59c36` ([our fork](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41)) |
-| weights | [HeNryous 2.75 bpw](https://huggingface.co/HeNryous/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-DGX-Spark) rev `86f85253`, or the [legal-weighted allocation](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark) of it that we serve (same size and format), plus DeepSeek's two Engram shards |
+| weights | [HeNryous 2.75 bpw](https://huggingface.co/HeNryous/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-DGX-Spark) rev `86f85253`, or the [legal-weighted allocation](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark) of it that we served (same size and format), plus DeepSeek's two Engram shards |
 | tools | Python 3.10+ (stdlib only for `tools/`), Docker with the NVIDIA runtime, key-based ssh between the nodes |
 
 Without the x86 host DGX sPLIce still runs as a plain two-Spark serve: leave `OFFLOAD_DOCKER_ENV` and
@@ -595,10 +581,10 @@ store token counts and timings, never generated text.
 |-|-|
 | `start.sh`, `stop.sh`, `status.sh`, `serve.sh`, `dsv41.env` | the production launcher and its configuration |
 | `tools/` | `sparkbench.py` (sparkDash protocol), `bench.py` (our cells and a MiaAI-conditions profile), `node_watch.py`, `fake_server.py` and tests |
-| `offload/` | every production component, each with a README: Engram, transport, drafter, async proxy, KV packing, upstream patches; the prefix tier's launcher glue |
+| `offload/` | deployment components: Engram, transport, drafter, async proxy, KV packing, upstream patches; the prefix tier's launcher glue |
 | `bench.py`, `quality.py`, `functest.py`, `verify_hashes.py` | the older single-stream bench, output checks, function tests, model hash checks |
 | `docs/` | [install](docs/install.md), [measurements](docs/measurements.md), [comparison](docs/comparison.md), [architecture](docs/architecture.md), [operations](docs/operations.md), [publication](docs/publication.md), [Legora BAR](docs/legora-bar.md) |
-| `runs/` | raw benchmark JSON files, one per run, with their conditions |
+| `runs/` | the sparkDash JSON file and its run conditions |
 | `legora-bar/` | the Legora BAR public-case harness, grading pack, verdicts, output and transcript ([docs/legora-bar.md](docs/legora-bar.md)) |
 | `.publication/SOURCE.json` | what this tree was exported from and what was removed or rewritten for publication |
 
@@ -614,12 +600,11 @@ commit ships matches its byte pins; see [docs/publication.md](docs/publication.m
 
 ## Related repositories
 
-This repository is the full DGX sPLIce build. The research archive and the earlier single-component repositories stay up for their
-history and their own tests; their code is included here as it runs in production.
+This archive records the retired DGX sPLIce deployment. The component repositories below preserve earlier tests and implementations.
 
 | Repository | What it holds |
 |-|-|
-| [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) | the research archive: every experiment branch up to 2026-10-27 |
+| [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) | the research archive: October 27 snapshot and experiment branches |
 | [dsv41-remote-engram-rdma](https://github.com/ProprietaryLegal/dsv41-remote-engram-rdma), [ofl-rdma-transport](https://github.com/ProprietaryLegal/ofl-rdma-transport) | the Engram server and its RDMA transport |
 | [dsv41-remote-dspark-drafter-3090](https://github.com/ProprietaryLegal/dsv41-remote-dspark-drafter-3090), [dsv41-dspark-drafter-tp2-nvlink](https://github.com/ProprietaryLegal/dsv41-dspark-drafter-tp2-nvlink) | the one-card and two-card drafter workers |
 | [dsv41-async-hostflag-handoff](https://github.com/ProprietaryLegal/dsv41-async-hostflag-handoff) | the async round proxy |
@@ -643,6 +628,6 @@ Original code is Apache-2.0 ([LICENSE](LICENSE)). Third-party code keeps its own
 
 [PLI Labs](https://proprietarylegal.ai/labs.html) is the open research arm of Proprietary Legal Intelligence. PLI builds
 AI around an organization's own work product: retrieval over its documents, staged workflows, validation of every output
-and attorney review before anything goes out. This stack is how we run that privately, on hardware we own. If you want
+and attorney review before anything goes out. We ran this stack on our own hardware. If you want
 private, on-prem LLM serving of your own, from choosing the hardware to the measured stack and the workflows on top, we
 consult on exactly that: [proprietarylegal.ai](https://proprietarylegal.ai).

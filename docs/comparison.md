@@ -41,7 +41,7 @@ The labels are the README's ([definitions](../README.md#the-other-builds-own-ben
 protocol** (our port of their script, with their prompts and parameters; the only deviations are the unique first line
 and the fresh cache salt), **port** (a re-implementation whose prompts are not published, or a port that deviates in a
 way that matters, named in the row) and **different benchmark** (another benchmark of the same quantity; an indication
-only). The ported scripts and the raw result files of these runs are not in this repository yet.
+only). The ported scripts and the raw result files of these runs are absent from this archive.
 
 | Build | Commit or post | Quoted from |
 |-|-|-|
@@ -54,7 +54,7 @@ only). The ported scripts and the raw result files of these runs are not in this
 | [tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks](https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks) | `74ac013` | its TP2 `v41bench` results, README.md:264-265 |
 | [jayleaton/deepseek-v41-tensorfold-spark](https://github.com/jayleaton/deepseek-v41-tensorfold-spark) | `391d677` | README.md:49-52, ZIG-RESULTS.md:25-49 |
 | [ZackO2o/DeepSeek-V4.1-Flash-TensorFold-DGXSpark-TP2](https://github.com/ZackO2o/DeepSeek-V4.1-Flash-TensorFold-DGXSpark-TP2) | `b9ead89` | README.md:46-54 |
-| [MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks) | `0e7d421` | README "Performance" |
+| [MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/0e7d421eb4797d98dc781dad764b8f86d34118ae) | `0e7d421` | README "Performance" |
 
 The scripts we ported: bertholomus's `kit_bench.py`, tonyd2wild's `bench/v41bench.py` (prompt set v1), Elevatormusic's
 `tests/v41_suite.py` and `tests/v41_bench.py`, HeNryous's `bench/fair_bench.py` and three-code needle, and jayleaton's
@@ -84,8 +84,7 @@ release-gate session beside TensorFold `8e0966e2` (103.7 / 57.8 / 144.4, README.
 -13.3 / -20.8 / -6.3 %.
 
 Draft tokens accepted per round in set b: code 3.31, prose 1.19, structured 5.0 (of 5). On sparkDash's prompts the same
-server accepts 4.22 on code and 2.14 on prose. No other build publishes its kit_bench acceptance, so we cannot yet say
-how much of the gap is the drafter and how much the base decode.
+server accepts 4.22 on code and 2.14 on prose. The other reports gave no matching acceptance counts, so the gap cannot be split between drafting and base decode.
 
 ### v41bench (tonyd2wild): prompt set v1, T=0, thinking off
 
@@ -214,7 +213,7 @@ The sparkDash rows are at the [top of this page](#sparkdash-port-numbers), label
 
 ### MiaAI-Lab, TensorFold engine
 
-Source: [MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks)
+Source: [MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/0e7d421eb4797d98dc781dad764b8f86d34118ae)
 (Apache-2.0), README "Performance" and `docs/measurements.md`.
 
 Conditions: TensorFold (Zig engine), EAQ 2.9 bpw weights, both GPUs capped at 2,200 MHz, `CONTEXT=524288`, up to 4
@@ -340,7 +339,7 @@ Lock and record the GPU clock (`tools/node_watch.py` logs it) and state it with 
 bertholomus's `kit_bench` sets a and b, tonyd2wild's `v41bench`, Elevatormusic's `v41_suite` and `v41_bench`,
 HeNryous's `fair_bench` and three-code needle, jayleaton's tool chains and ToolCall-15
 ([results](#the-other-builds-own-benchmarks-2026-10-31)); the ported scripts and their raw files are not in this
-repository yet. Still to port: 8-32 stream sweeps and 1M needles (we serve at most 327,680 tokens). For llama-benchy
+repository. The 8–32 stream sweeps and 1M needles exceeded the limits of four streams and 327,680 tokens. For llama-benchy
 and tool-eval-bench, which are public and were run unmodified, see the README
 ([llama-benchy](../README.md#llama-benchy-040), [tool-eval-bench](../README.md#tool-eval-bench-301)). If you maintain
 one of these recipes and want a number corrected or a condition stated differently, please open an issue.
