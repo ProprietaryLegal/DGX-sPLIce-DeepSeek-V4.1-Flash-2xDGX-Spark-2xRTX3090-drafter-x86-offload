@@ -32,7 +32,7 @@ correct it.
 - **TensorFold** (original by ashhart; the [bertholomus/TensorFold](https://github.com/bertholomus/TensorFold) fork,
   Apache-2.0): `offload/kvpack/overlay/vllm_exl3_moe/tf_experts.py` builds TensorFold's expert sources from branch
   `deepseek-v41-tp2`, commit `90b68e06`, unchanged; the RDMA all-reduce ring and paced L2 prefetch reach us through the
-  HeNryous and sudoingX work. [MiaAI-Lab](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks)'s recipe,
+  HeNryous and sudoingX work. [MiaAI-Lab](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/0e7d421eb4797d98dc781dad764b8f86d34118ae)'s recipe,
   on the TensorFold engine, set the conditions our `--profile mia` reproduces.
 
 ## Kernel donors for the drafter

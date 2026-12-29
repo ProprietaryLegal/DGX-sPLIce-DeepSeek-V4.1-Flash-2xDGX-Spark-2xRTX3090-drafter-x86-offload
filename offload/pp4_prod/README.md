@@ -29,6 +29,8 @@ Glue in production files, inert without `PROD_PP4`: `serve.sh` (SPEC 5), `start.
 
 ## Install, rollback, re-pin (campaign `$C/PP4-INSTALL/`, Controller)
 
+The October 29 installation used a separate reviewed worker and runtime. The campaign scripts and runtime files below are outside this archive. See [the prerequisites](../../docs/install.md#what-the-archive-requires).
+
 Two stacked layers, each with its own backup and rollback: L1 `nout` = P + NOUT-TRIM (`prod/nout`, composed with P's
 compose.py), L2 `pp4` = L1 + PP4 (`prod/pp4`). Per layer L on base B with commit R:
 `RENDER-W8.sh --prod B --label <b>` -> `BACKUP.sh --execute --layer L --w8 <B's W8>` -> window open ->

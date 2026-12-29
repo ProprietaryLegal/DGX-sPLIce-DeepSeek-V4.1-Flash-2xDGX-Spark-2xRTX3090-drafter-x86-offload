@@ -1,6 +1,6 @@
 # Operations
 
-How the production tree is laid out on the machines, and how to start, stop, check and roll back. Machine names in
+The recorded production layout and operating steps. Check [what the archive requires](install.md#what-the-archive-requires) before starting. Machine names in
 this repository are roles: `sparkhead` (rank 0, runs the API), `sparkworker` (rank 1) and `x86host` (Engram server and
 drafter worker). Replace them, the link addresses and the home directories (`rank0user`, `operator`) with your own.
 
@@ -11,9 +11,9 @@ drafter worker). Replace them, the link addresses and the home directories (`ran
 | sparkhead `~/dsv41-deploy` | this repository, checked out; `start.sh` and the other scripts run from here |
 | sparkhead and sparkworker `/srv/dsv41/<model>` | the weights (`MODEL_DIR`); the worker needs its own local copy |
 | sparkhead `~/dgx-spark-deepseek-v41` | the launcher (`RECIPE`) at `cc59c36` |
-| both Sparks `~/dsv41-upstream-all/<id>/`, `~/dsv41-pp4/<id>/`, `~/dsv41-kvpack/<id>/` | content-addressed overlay stages, written by `start.sh` and mounted read-only (the prefix tier adds `~/dsv41-prefixstore/<id>/` once its code is published) |
+| both Sparks `~/dsv41-upstream-all/<id>/`, `~/dsv41-pp4/<id>/`, `~/dsv41-kvpack/<id>/` | content-addressed overlay stages, written by `start.sh` and mounted read-only (the unpublished prefix tier used `~/dsv41-prefixstore/<id>/`) |
 | both Sparks `~/.cache/dsv41-serve/` | the container's `/root/.cache`: JIT builds (and, with the tier on, its store and audit log) |
-| x86host | `dsv41-engram.service` (Engram server) and `dsv41-dspark-worker-tp2.prod.service` (drafter worker), systemd user units |
+| x86host | `dsv41-engram.service` (Engram server) and `dsv41-dspark-worker-tp2-prod.service` (drafter worker), systemd user units |
 
 ## Start, stop, check
 
@@ -26,7 +26,7 @@ drafter worker). Replace them, the link addresses and the home directories (`ran
 
 `start.sh` order: model and image checks on both nodes; clock cap (`GPU_CLOCK_CAP`, `nvidia-smi -lgc`, not persistent);
 firewall rule for the API port (`firewall.sh`); stage the Engram overlay and prebuild its JIT; stage the drafter overlay,
-the upstream overlay and the PP4 overlay; `serve.sh` (both ranks); the KV-packing start check; one warm-up request.
+the upstream overlay and the PP4 overlay; `serve.sh` (both ranks); the KV-packing start check; one warm-up sequence of four waves.
 A start takes several minutes; the first long request after a start can still be slower than later ones.
 
 On the x86 host:
@@ -66,15 +66,14 @@ The full run is about 31 minutes on this hardware (`bench.py plan` prints the es
 
 ## Rollback, piece by piece
 
-Each change is a line or a block in `dsv41.env`, followed by `./stop.sh && ./start.sh`:
+These were the rollback targets. Restore the matching configuration, worker and K1 record together before restarting. Editing `dsv41.env` alone invalidates the saved hashes.
 
 | To remove | Change | Result |
 |-|-|-|
-| async rounds | use the synchronous `OFFLOAD_DSPARK_ENV` line kept below the async one | synchronous remote rounds |
-| remote drafter | empty `OFFLOAD_DSPARK_ENV`, and set the KV back to 3.75 GiB per rank | local drafter, the stock KV budget |
+| async rounds | restore the synchronous setup, including its matching worker and mounts | synchronous remote rounds |
+| remote drafter | restore the local configuration with 3.75 GiB per rank and no remote mounts | local drafter, the stock KV budget |
 | remote Engram | remove the `VLLM_ENGRAM_REMOTE*` and overlay entries from `OFFLOAD_DOCKER_ENV` | local NVMe Engram reader |
-| PP4 sampled drafting | unset `PROD_PP4` and restore the previous depth policy | the upstream-install drafting |
+| PP4 sampled drafting | restore the pre-PP4 worker, mounts, settings and depth policy | the upstream-install drafting |
 | prefix tier | off in this commit: without its configuration, `matter_serve.sh` prints `MATTER OFF (config-missing)` and adds nothing (a `MATTER-OFF` file in the checkout root also turns it off, and so does any failed precondition) | exactly the serve without the tier |
 
-Changing a shell variable alone does not reconfigure a running engine. More detail for each component is in its README
-and in `offload/RUNBOOK-offload.md`.
+Changing a shell variable alone does not reconfigure a running engine. The [October runbook](../offload/RUNBOOK-offload.md) describes the earlier experiments. The production rollback scripts and backups stayed outside this archive.

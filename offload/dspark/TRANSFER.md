@@ -26,6 +26,8 @@ and the final report are lane-written files in the campaign directory.
 
 ## Reproduce
 
+These commands record a transfer from an existing, idle deployment. The copier checks its metrics endpoint before reading. The inventory requires the original candidate manifest and both model directories. See [the prerequisites](../../docs/install.md#what-the-archive-requires) before using the scripts.
+
 Run from this worktree on Controller, sourcing `~/.config/dsv41/paths.sh` first:
 
 ```bash

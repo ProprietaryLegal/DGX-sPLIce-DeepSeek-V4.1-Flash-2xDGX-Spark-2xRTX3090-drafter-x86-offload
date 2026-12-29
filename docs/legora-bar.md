@@ -63,7 +63,7 @@ The run itself:
 ## How this compares with other models
 
 Legora publishes BAR scores only for its private case set, run inside its own agent harness. It publishes no scores for
-this public case. One independent site, [Overfitting Dicta](https://overfittingdicta.com/), runs the public Freshworks
+this public case. One independent site, [Overfitting Dicta](https://overfittingdicta.com/legal-ai-benchmarks), runs the public Freshworks
 case and publishes unweighted pass counts out of 175. Its best result for each model, as of 2026-11-04, with our run
 added in the row marked "this build":
 
@@ -122,7 +122,7 @@ and notes. Eighteen scanned PDFs with no text layer were OCR'd with `ocrmypdf` f
 [`JUDGE_PROMPT.md`](../legora-bar/grading/JUDGE_PROMPT.md), [`merge_grades.py`](../legora-bar/harness/merge_grades.py)).
 - The rubric is parsed into [`criteria.jsonl`](../legora-bar/grading/criteria.jsonl): 175 criteria (74 high, 98 medium,
   3 low), each with its citations.
-- Claude Opus 5.5 (as a Claude Code subagent) graded them in 12 batches of about 15. It read the whole candidate file
+- The Claude Opus 5.5 judge graded them in 12 batches of about 15. It read the whole candidate file
   and gave each criterion PASS, FAIL or UNGRADABLE, with a reason and a quote.
 - The merge script computes the unweighted count and the weighted percentage shown above.
 
@@ -140,16 +140,22 @@ and notes. Eighteen scanned PDFs with no text layer were OCR'd with `ocrmypdf` f
 
 ## Reproduce
 
+The extractor needs PyMuPDF, python-docx, lxml, python-pptx, openpyxl and tokenizers. Supply OCRmyPDF and Tesseract for scans and LibreOffice for workbooks that need recalculation. Set `TOKENIZER` to the served model’s tokenizer file. The example uses the default gate on an idle server.
+
 ```bash
-git clone https://github.com/legora-oss/legora-bar-tax-case case            # f5032cb
-python3 legora-bar/harness/extract_matter.py --help                          # needs pymupdf, python-docx/lxml, python-pptx, openpyxl, tokenizers
-python3 -I legora-bar/harness/legbar_agent.py --base-url http://<head>:8000/v1 \
+git clone https://github.com/legora-oss/legora-bar-tax-case case
+git -C case checkout f5032cb
+python3 -I legora-bar/harness/extract_matter.py --case case --out matter \
+  --ocr-cache ocr --tessdata "${TESSDATA_PREFIX:?Set the Tesseract data directory}" \
+  --recalc-cache recalc --tokenizer "${TOKENIZER:?Set the tokenizer.json path}"
+python3 -I legora-bar/harness/legbar_agent.py --base-url "${SERVER_URL:?Set the server root without /v1}/v1" \
   --model DeepSeek-V4.1-Flash-1017-EXL3-Spark-TP2 --label my-run \
-  --matter matter --task case/prompt.md --runs runs --tokenizer /opt/dsv41/tokenizer/tokenizer.json \
+  --matter matter --task case/prompt.md --runs runs --tokenizer "$TOKENIZER" \
   --ctx-budget 131072 --max-tokens 16384 --max-turns 300 --wall-s 18000 --seed 1 \
   --read-max-chars 16000 --keep-recent 6 --elide-to 0.6 --request-timeout 1800
-python3 -I legora-bar/harness/build_grading_pack.py --help                   # then grade each batch with JUDGE_PROMPT.md
-python3 -I legora-bar/harness/merge_grades.py --help
+python3 -I legora-bar/harness/build_grading_pack.py --rubric "case/Rubric with citations.md" --out grading
+# Grade each batch with grading/JUDGE_PROMPT.md. Save batch_NN.jsonl files under grading/results/my-run/.
+python3 -I legora-bar/harness/merge_grades.py --grading grading --label my-run
 ```
 
 The Freshworks case is © its authors under Apache-2.0. The matter documents are not copied here; clone them from the

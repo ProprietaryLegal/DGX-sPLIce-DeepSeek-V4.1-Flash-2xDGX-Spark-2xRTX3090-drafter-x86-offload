@@ -1,5 +1,7 @@
 # NOUT-TRIM: ask the x86host drafter for only the drafts the next step verifies
 
+This was an earlier experiment. With PP4 installed, drafting used a fixed window of five and NOUT-TRIM was off (see [the deployment settings](../../dsv41.env)).
+
 The owner, goal item 3 (coordinator 17:05Z, 2026-10-28; PERSIST-1 report §5.4 item 1). The remote form of the donor's 0066
 `VLLM_DSV41_MARKOV_TRIM`: with `VLLM_DSPARK_REMOTE_N_OUT=window` the Spark sends each STEP entry
 `n_out = min(cap[n], num_spec_tokens_to_schedule)` instead of the full K5 cap.

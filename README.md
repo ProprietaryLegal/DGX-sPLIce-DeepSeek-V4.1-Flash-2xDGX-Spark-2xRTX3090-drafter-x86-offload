@@ -2,7 +2,7 @@
 
 ![DGX sPLIce, a build for an October model, superseded by the DGX Megaspeed Honeypot](docs/img/banner.png)
 
-> **Retired.** This build of October and November 2026 is no longer run and is kept as a record; for two DGX Sparks use its replacement, [DGX Megaspeed Honeypot](https://github.com/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2).
+> **Retired November 5, 2026.** For DeepSeek-V4.1-Flash-1214 on two DGX Sparks, see [DGX Megaspeed Honeypot](https://github.com/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2) ([weights](https://huggingface.co/ProprietaryLegal/DGX-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-2xDGX-Spark-TP2)).
 
 [![proprietarylegal.ai](https://img.shields.io/badge/proprietarylegal.ai-website-0B3D91)](https://proprietarylegal.ai) [![PLI Labs](https://img.shields.io/badge/PLI%20Labs-research-1F6FEB)](https://proprietarylegal.ai/labs.html) [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-card-FFD21E)](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Hardware: 2x DGX Spark + x86](https://img.shields.io/badge/hardware-2x%20DGX%20Spark%20%2B%20x86%20offload-76B900)](#requirements) [![Raw data: runs/](https://img.shields.io/badge/raw%20data-runs%2F-555555)](runs/)
 
@@ -12,6 +12,8 @@ DGX sPLIce ran DeepSeek-V4.1-Flash-1017 (EXL3, 2.75 bpw) with vLLM across two NV
 An x86 machine held the Engram tables in RAM, served their rows over RDMA and ran the DSpark drafter on two RTX 3090s.
 That freed space on the Sparks for a KV cache of 1,934,490 tokens. The persistent cache could reload a long prompt after a restart.
 This release includes its measurements and launcher only.
+
+**Before installing.** The stock startup checks need a promotion record and a compiled library absent from this archive. The transfer scripts and sampled drafter also need files outside the release. See [what to bring](docs/install.md#what-the-archive-requires) before using the commands.
 
 <table>
 <tr>
@@ -25,9 +27,9 @@ This release includes its measurements and launcher only.
 
 <sub>sparkDash protocol re-implemented in <a href="tools/sparkbench.py">tools/sparkbench.py</a>, production commit <code>ebc29ed8</code>, 2026-10-31, both Sparks at a 2,300 MHz clock cap, 3 decode repeats, median. Prefill used 3 repeats through 32K, 2 at 64K and 128K and 1 at 256K. Raw file: <a href="runs/2026-10-31-sparkdash-protocol-ebc29ed8.json">runs/</a>. llama-benchy: 0.4.0 from PyPI, unmodified, api latency mode, 2026-10-31; PILCOTHINK's grid from NVIDIA forum topic 386574, post 5. Quality: sudoingX's <code>p4_kld.py</code> panel, agentic domain.</sub>
 
-- **95.9 % top-1 agreement with the original model on real tool-call turns** (KLD 0.018; weights by HeNryous).
+- **95.9 % top-1 agreement with the original model on real tool-call turns** (KLD 0.018 rounded, 0.0184 for the served allocation and 0.0183 for the HeNryous baseline).
   <sub>p4_kld, sudoingX's panel, agentic domain, 2026-10-21 · [quality](#quality)</sub>
-- **Prefill 2,606-2,827 tok/s from 4K to 256K tokens**; a 256K prompt's first token in 100 s.
+- **Prefill 2,606-2,827 tok/s from 4K to 256K tokens**; a 256K prompt's first token in 100 s (100.35 s before rounding).
   <sub>sparkDash protocol, 2,300 MHz, commit `ebc29ed8`, 2026-10-31 · [prefill ladder](docs/measurements.md#prefill-ladder)</sub>
 - **322 tok/s of structured output at 4 streams**, 138 tok/s at one.
   <sub>sparkDash "structured" prompt, T=0, 400 tokens, 3 reps · [decode cells](docs/measurements.md#decode-cells-sparkdash)</sub>
@@ -58,7 +60,7 @@ prompt, a short request behind a long prompt or beside background prefills (our 
 
 **Image:** `ghcr.io/henryous/deepseek-v41-1017-dgx-spark:v5` (linux/arm64,
 `sha256:8fc2c99a3562e99d81d2a05b8345d12726def0a027410d14d0eb0763de8309e4`), unmodified; `start.sh` stages our overlays
-from this checkout and mounts them read-only. **Install:** [docs/install.md](docs/install.md), step by step. **Numbers:**
+from this checkout and mounts them read-only. **Install:** [docs/install.md](docs/install.md), with prerequisites and missing files. **Numbers:**
 [docs/measurements.md](docs/measurements.md). **Raw data:** [runs/](runs/).
 
 PLI Labs retired DGX sPLIce on November 5, 2026. This archive includes the serving code, the sparkDash port and its raw result file.
@@ -68,7 +70,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to report a result or contribute a change
 
 **Hugging Face:** [card](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-2xDGX-Spark-x86-offload) ·
 [served weights](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark) ·
-[collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-2x-dgx-spark-x86-offload-6adab604a517b426ded3916e)
+[collection](https://huggingface.co/collections/ProprietaryLegal/deepseek-v41-flash-on-two-dgx-sparks)
 · **Research archive:** [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) (October 27 snapshot)
 
 <!-- pli:blurb:start -->
@@ -117,7 +119,7 @@ agent harness and an automated judge applying the rubric’s grading guidance):
 | Importance-weighted (high 3, medium 2, low 1) | 315 / 421 | 74.8 % |
 | High-importance criteria | 60 / 74 | 81.1 % |
 
-The run took 112 turns and 27.7 minutes, with 87,596 output tokens and no tool errors. The [Overfitting Dicta](https://overfittingdicta.com/)
+The run took 112 turns and 27.7 minutes, with 87,596 output tokens and no tool errors. The [Overfitting Dicta](https://overfittingdicta.com/legal-ai-benchmarks)
 table reported 48.0–71.4 % unweighted under a different harness and judge. Those scores do not establish a ranking across harnesses.
 Per-theme scores, the misses, the comparison table and its caveats, the harness, every verdict, the model's Master File
 and the full transcript are in [docs/legora-bar.md](docs/legora-bar.md) and [`legora-bar/`](legora-bar/).
@@ -539,12 +541,11 @@ paths and the measured effect of each.
 | weights | [HeNryous 2.75 bpw](https://huggingface.co/HeNryous/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-DGX-Spark) rev `86f85253`, or the [legal-weighted allocation](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark) of it that we served (same size and format), plus DeepSeek's two Engram shards |
 | tools | Python 3.10+ (stdlib only for `tools/`), Docker with the NVIDIA runtime, key-based ssh between the nodes |
 
-Without the x86 host DGX sPLIce still runs as a plain two-Spark serve: leave `OFFLOAD_DOCKER_ENV` and
-`OFFLOAD_DSPARK_ENV` empty in `dsv41.env`, and the KV pool has to go back to 3.75 GiB per rank.
+The earlier two-Spark setup without an x86 host used a separate configuration. See [the earlier local setup](docs/install.md#a-plain-two-spark-serve) for the 3.75 GiB per rank limit.
 
 ## Full build
 
-Everything the published numbers ran on, and where it is:
+What the published numbers ran on, with links to the available files:
 
 | Piece | What we run | Where |
 |-|-|-|
@@ -553,28 +554,26 @@ Everything the published numbers ran on, and where it is:
 | base image | `ghcr.io/henryous/deepseek-v41-1017-dgx-spark:v5`, `sha256:8fc2c99a3562e99d81d2a05b8345d12726def0a027410d14d0eb0763de8309e4` (linux/arm64), unmodified | [docs/install.md](docs/install.md#2-the-image-both-sparks) |
 | overlays (content-addressed stages, every file sha256-pinned) | upstream patch set `e7e8e3f2dd57`, sampled drafting (PP4) `22897accecef`, KV page packing `559c5867ba42`, remote Engram reader, remote drafter client and async proxy | [offload/upstream_all/MANIFEST.json](offload/upstream_all/MANIFEST.json), [offload/pp4_prod/MANIFEST.json](offload/pp4_prod/MANIFEST.json), [offload/kvpack/MANIFEST.json](offload/kvpack/MANIFEST.json), [offload/engram/spark/stage_overlay.sh](offload/engram/spark/stage_overlay.sh), [offload/dspark/spark/stage_overlay.sh](offload/dspark/spark/stage_overlay.sh) |
 | launcher | sudoingX's recipe at `cc59c36` plus [recipe-servedir.patch](recipe-servedir.patch) | [sudoingX/dgx-spark-deepseek-v41](https://github.com/sudoingX/dgx-spark-deepseek-v41) |
-| served weights | the legal-weighted allocation of HeNryous's 2.75 bpw build (same size and format); HeNryous's own build at `86f85253` is the drop-in alternative | [ProprietaryLegal ...-LegalWeighted-DGX-Spark](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark), [HeNryous 2.75 bpw](https://huggingface.co/HeNryous/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-DGX-Spark), [download.sh](download.sh) |
+| served weights | the legal-weighted allocation of HeNryous's 2.75 bpw build (same size and format); `download.sh` fetches HeNryous's baseline at `86f85253` | [ProprietaryLegal ...-LegalWeighted-DGX-Spark](https://huggingface.co/ProprietaryLegal/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-LegalWeighted-DGX-Spark), [HeNryous 2.75 bpw](https://huggingface.co/HeNryous/DeepSeek-V4.1-Flash-1017-EXL3-2.75bpw-DGX-Spark), [download.sh](download.sh) |
 | Engram tables | DeepSeek's two Engram shards at `1bae0e10` | [deepseek-ai/DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), [download.sh](download.sh) |
-| drafter weights | the checkpoint's own DSpark layers, extracted byte for byte (4,755 tensors) for the x86 host; nothing extra to download | [offload/dspark/TRANSFER.md](offload/dspark/TRANSFER.md), [offload/dspark/TENSORS.md](offload/dspark/TENSORS.md) |
+| drafter weights | the checkpoint's own DSpark layers, extracted byte for byte (4,755 tensors) for the x86 host. See [transfer requirements](docs/install.md#what-the-archive-requires) | [offload/dspark/TRANSFER.md](offload/dspark/TRANSFER.md), [offload/dspark/TENSORS.md](offload/dspark/TENSORS.md) |
 | step by step | cabling, image, launcher, weights, x86 services, `dsv41.env`, first start, checks | [docs/install.md](docs/install.md) |
 
 The persistent prefix tier's code is not published ([why](docs/publication.md#prefix-tier-code)); without it
-the launcher prints `MATTER OFF (config-missing)` and serves the configuration above unchanged.
+the launcher prints `MATTER OFF (config-missing)` and skips that tier.
 
 ## Quick start
 
-This is a production tree, not a one-command installer. [docs/install.md](docs/install.md) is the full build, step by
-step: cabling and addresses, the image by digest, the launcher, the weights, the drafter and Engram files on the x86
-host, both x86 services, `dsv41.env`, the first start and the checks. In short:
+These are the steps used for the deployment. [Check the prerequisites](docs/install.md#what-the-archive-requires) first. The [guide](docs/install.md) covers cabling, the image, the launcher, the weights, the x86 services and the startup checks.
 
 1. Pull the image on both Sparks and check its digest; clone the launcher at `cc59c36` on the head.
-2. Download the weights on both Sparks with `download.sh` (pinned revisions, size checks).
+2. On both Sparks, use `download.sh` for the HeNryous baseline and the two Engram shards. The served legal-weighted pack is a separate download.
 3. Copy the drafter layers and the two Engram shards from the same checkpoint to the x86 host
    ([offload/dspark/TRANSFER.md](offload/dspark/TRANSFER.md)); build and start the Engram server and the drafter worker.
 4. Edit [dsv41.env](dsv41.env) for your node names, fabric interface, model path and link addresses.
-5. On the head Spark: `./start.sh`, then `./status.sh`. Measure with the commands under [Reproduce](#reproduce).
+5. With the required files in place, run `./start.sh`, then `./status.sh` on the head Spark. Measure with the commands under [Reproduce](#reproduce).
 
-`bench.py` and `sparkbench.py` use only synthetic or lab prompts they generate themselves, a fresh salt per request, and
+`tools/bench.py` and `tools/sparkbench.py` use synthetic or lab prompts, a fresh salt per request, and
 store token counts and timings, never generated text.
 
 ## Repository layout
@@ -584,7 +583,7 @@ store token counts and timings, never generated text.
 | `start.sh`, `stop.sh`, `status.sh`, `serve.sh`, `dsv41.env` | the production launcher and its configuration |
 | `tools/` | `sparkbench.py` (sparkDash protocol), `bench.py` (our cells and a MiaAI-conditions profile), `node_watch.py`, `fake_server.py` and tests |
 | `offload/` | deployment components: Engram, transport, drafter, async proxy, KV packing, upstream patches; the prefix tier's launcher glue |
-| `bench.py`, `quality.py`, `functest.py`, `verify_hashes.py` | the older single-stream bench, output checks, function tests, model hash checks |
+| `bench.py`, `quality.py`, `functest.py`, `verify_hashes.py` | older single-stream bench, output and function checks, baseline hash checks. The [benchmark inputs](https://github.com/ProprietaryLegal/dsv41-offload#what-is-not-here-data-boundary) are separate. |
 | `docs/` | [install](docs/install.md), [measurements](docs/measurements.md), [comparison](docs/comparison.md), [architecture](docs/architecture.md), [operations](docs/operations.md), [publication](docs/publication.md), [Legora BAR](docs/legora-bar.md) |
 | `runs/` | the sparkDash JSON file and its run conditions |
 | `legora-bar/` | the Legora BAR public-case harness, grading pack, verdicts, output and transcript ([docs/legora-bar.md](docs/legora-bar.md)) |
@@ -597,8 +596,7 @@ python3 -I -m unittest discover -s tools/tests -v                               
 PYTHONPATH=offload/dspark/spark python3 -B -m pytest -q offload/dspark/spark/tests     # async proxy and remote drafter client
 ```
 
-Some component suites need the serving image's Python packages; each component README says which. Every overlay this
-commit ships matches its byte pins; see [docs/publication.md](docs/publication.md).
+Some component suites need the serving image’s Python packages. The [publication notes](docs/publication.md) cover the shipped overlay files. The [install guide](docs/install.md#what-the-archive-requires) lists the external files that the startup checks require.
 
 ## Related repositories
 
@@ -610,11 +608,13 @@ This archive records the retired DGX sPLIce deployment. The component repositori
 | [dsv41-remote-engram-rdma](https://github.com/ProprietaryLegal/dsv41-remote-engram-rdma), [ofl-rdma-transport](https://github.com/ProprietaryLegal/ofl-rdma-transport) | the Engram server and its RDMA transport |
 | [dsv41-remote-dspark-drafter-3090](https://github.com/ProprietaryLegal/dsv41-remote-dspark-drafter-3090), [dsv41-dspark-drafter-tp2-nvlink](https://github.com/ProprietaryLegal/dsv41-dspark-drafter-tp2-nvlink) | the one-card and two-card drafter workers |
 | [dsv41-async-hostflag-handoff](https://github.com/ProprietaryLegal/dsv41-async-hostflag-handoff) | the async round proxy |
+| [dsv41-sampled-drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting) | the sampled drafter installed on October 29 |
+| [dsv41-spark-offload-findings](https://github.com/ProprietaryLegal/dsv41-spark-offload-findings), [progress report](https://github.com/ProprietaryLegal/deepseek-v41-flash-2x-dgx-spark-progress) | October results, failures and limits |
 | [dsv41-kv-page-packing-1m](https://github.com/ProprietaryLegal/dsv41-kv-page-packing-1m) | KV page packing |
 | [dsv41-native-1017-drafter-sm86](https://github.com/ProprietaryLegal/dsv41-native-1017-drafter-sm86), [dsv41-exact-acceptance-ceiling](https://github.com/ProprietaryLegal/dsv41-exact-acceptance-ceiling) | research only, not serving |
 | [dsv41-longctx-bench-tools](https://github.com/ProprietaryLegal/dsv41-longctx-bench-tools), [dsv41-window-harness](https://github.com/ProprietaryLegal/dsv41-window-harness) | earlier measurement tools |
 | [deepseek-v41-1017-dgx-spark](https://github.com/ProprietaryLegal/deepseek-v41-1017-dgx-spark), [dgx-spark-deepseek-v41](https://github.com/ProprietaryLegal/dgx-spark-deepseek-v41) | our forks of the HeNryous image and the sudoingX launcher |
-| [Volta sPLIt](https://github.com/ProprietaryLegal/Volta-8X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-8xV100-SXM2-PP2xTP4/tree/volta-split-1017) | a separate build of the same model on 8x V100-SXM2-32GB (PP2 x TP4); its numbers are on its own page |
+| [Volta sPLIt](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-V-8-DeepSeek-V4.1-Flash-1214-EXL3-8x32GB-PP2xTP4/tree/volta-split-1017) | a separate build of the same model on 8x V100-SXM2-32GB (PP2 x TP4); its numbers are on its own page |
 
 ## Credits and licence
 

@@ -1,11 +1,11 @@
 # Promotion package: TP2 worker + async rounds through the process proxy (R3-PROMOTE, 2026-10-23)
 
-**Written, not applied.** Nothing here has touched production, `~/dsv41-deploy`, `~/dsv41-offload/prod` or a unit.
+**October 23, 2026.** The two-card worker and async proxy entered service that day. The steps below record the plan before installation. The later sampled worker has separate [requirements](../../../docs/install.md#what-the-archive-requires).
 Apply only after the independent review (S12) of `offload/r3-promote`, its merge into offload-x86host, and a GB10 window
 that runs the checks in "Window 5" below on the merged code.
 
-What window 4 measured (COMPARISON.md "Window 4"): TP2 worker + process proxy + nap, CUDA_MODULE_LOADING lazy:
-−3.9 to −6.5 % per decode round against the production configuration (one-card worker, synchronous rounds), TTFT at
+What window 4 measured (see [the corrected table](https://github.com/ProprietaryLegal/dsv41-dspark-drafter-tp2-nvlink#controlled-gb10-comparison-2026-10-23)): TP2 worker + process proxy + nap, CUDA_MODULE_LOADING lazy:
+−3.9 to −6.3 % per decode round (corrected October 23) against the production configuration (one-card worker, synchronous rounds), TTFT at
 parity, 0 watchdog fires. R3 fixed what S11 required before production (P-1 late-proxy row corruption, P-2 start
 fallback, P-3 stall detection, P-4 respawn, P-6 shutdown); evidence in R3-PROMOTE.report.md.
 

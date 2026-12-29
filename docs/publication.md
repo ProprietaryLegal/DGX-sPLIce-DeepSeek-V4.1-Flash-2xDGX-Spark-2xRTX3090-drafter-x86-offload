@@ -24,13 +24,13 @@ what was taken, dropped and rewritten, by count and path.
 - A few files that carried prompt text load it from a file you supply instead (`DSV41_BENCH_SPEC_FILE` and similar).
 - Result files in `runs/` have the server's address replaced by `<head>`; nothing else in them was changed.
 - Identity values derived from private configuration were zeroed. No prefix-tier namespace, exclusion entry or stored
-  KV is published, now or with the tier's code.
+  KV was published.
 
 ## Byte pins and the rewrite
 
 The staging scripts verify every overlay file against a sha256 pinned in its component's `MANIFEST.json`. Every overlay
 in this commit is published byte for byte: the upstream, PP4 and KV-packing overlays (all 72 pinned files match), the
-Engram and drafter overlays, and the scripts that stage them. Nothing here ships with a pin it fails.
+Engram and drafter overlays, and the scripts that stage them. The startup checks also require files outside the tree. See [what the archive requires](install.md#what-the-archive-requires).
 
 ## Prefix tier code
 

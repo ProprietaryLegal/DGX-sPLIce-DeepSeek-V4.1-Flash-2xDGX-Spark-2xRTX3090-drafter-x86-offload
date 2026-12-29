@@ -213,7 +213,7 @@ The project published no scores for bertholomus’s 2.5 bpw weights (`b8054f70`)
 
 ## How the court-opinion cells were measured
 
-These rules apply to the speed record below and to `tools/bench.py`.
+The speed record below used public court opinions and filings. The current `tools/bench.py` uses synthetic prompts. It follows the same timing and counting rules.
 
 - **Cold prompts.** Each request carries a fresh random `cache_salt` and a unique first line, so it cannot reuse another
   request's prefix cache; the server's `cached_tokens` is checked to be 0.
@@ -301,7 +301,7 @@ output tokens; the times are whole-request wall times, not times to first token.
 
 ## Capacity (engine log)
 
-KV pool 6 GiB per rank (46,603 blocks). The engine admits 1,934,490 tokens, the same on `a0006fc` and `ebc29ed8`, so
+KV pool 6 GiB per rank (46,603 blocks). With 4,096-token prefill chunks the October 27 build admitted 2,502,600 tokens. The later 8,192-token chunks left less room for KV. The engine admits 1,934,490 tokens, the same on `a0006fc` and `ebc29ed8`, so
 four requests at the full 327,680-token limit fit (1,310,720). On `a0006fc` (2026-10-28), a 150K prompt plus three 32K
 prompts sent at once all completed, with at least 5.6 GiB free on each Spark.
 
@@ -313,9 +313,9 @@ the time, so they are not comparable with the 512-token cells above.
 | Configuration | What changed | Measured effect |
 |-|-|-|
 | A, stock | everything on the Sparks | KV 989,460 tokens; short stream 55.96 tok/s; cold 32K TTFT 15.53 s; cold 150K TTFT 73.62 s |
-| B | Engram tables served from x86 RAM over RDMA | cold TTFT 5.4 % / 5.7 % faster at 32K / 150K; outputs identical |
+| B | Engram tables served from x86 RAM over RDMA | cold TTFT 5.4 % / 5.7 % faster at 32K / 150K; Engram rows and module outputs identical |
 | D | B + drafter on an x86 RTX 3090, freed memory spent on KV (6 GiB per rank) | KV 1,604,926 tokens (+62 %); four concurrent 300K requests fit; single-stream decode 3-9 % slower with synchronous rounds |
-| D-async, two-card | the remote round runs in a separate CPU process; the drafter runs on an NVLinked RTX 3090 pair | step p50 37.1 vs 39.6 ms (short) and 39.6 vs 41.2 ms (32K) against one-card synchronous D, 3.9-6.5 % lower; TTFT at parity; 0 watchdog fires |
+| D-async, two-card | the remote round runs in a separate CPU process; the drafter runs on an NVLinked RTX 3090 pair | step p50 37.1 vs 39.6 ms (short) and 39.6 vs 41.2 ms (32K) against one-card synchronous D, 3.9–6.3 % lower; TTFT at parity; 0 watchdog fires |
 
 RDMA link probes (2026-10-22, 64 MiB transfers): one link about 39.2 Gb/s; both links together 78.38 Gb/s.
 

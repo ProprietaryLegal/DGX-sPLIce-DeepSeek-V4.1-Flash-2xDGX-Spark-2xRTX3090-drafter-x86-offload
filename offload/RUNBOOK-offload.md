@@ -1,5 +1,7 @@
 # DSV41-OFFLOAD runbook (x86host offloads for the two-Spark DeepSeek-V4.1-Flash-1017 serve)
 
+This is the October 22–23 experiment record. For the archived deployment see [operations](../docs/operations.md) and [the install requirements](../docs/install.md#what-the-archive-requires). The original branches, window scripts, configurations and raw results below belong to that earlier checkout.
+
 Where: sparkhead `~/dsv41-deploy` = production checkout (`main`); `~/dsv41-deploy-offload` = experiment checkout
 (`offload-x86host`); Controller `/opt/dsv41/repos/dsv41-deploy` = working clone (origin = sparkhead). Plan and lane briefs:
 `documents/plans/`. Results: `offload/results/` (COMPARISON.md is the summary).

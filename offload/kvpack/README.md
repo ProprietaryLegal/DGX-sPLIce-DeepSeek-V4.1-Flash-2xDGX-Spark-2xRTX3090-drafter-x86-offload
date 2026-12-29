@@ -1,6 +1,6 @@
 # K1: KV page packing and head-node memory for the DSV41 serve (overlay on image v5)
 
-Lane K1, 2026-10-22. Donor: github.com/HeNryous/deepseek-v41-1017-dgx-spark @ afe4d5e41ec6fa4db17c5cc88758af439a106913,
+Lane K1, 2026-10-22. Packing entered service at 327,680 tokens on October 23. The 524,288 profile stayed on hold and the 1M test never ran on GB10. The figures below describe the earlier 4,096-token prefill chunk. The later 8,192-token chunk gave [1,934,490 tokens](../../docs/measurements.md#capacity-engine-log). Donor: github.com/HeNryous/deepseek-v41-1017-dgx-spark @ afe4d5e41ec6fa4db17c5cc88758af439a106913,
 patches 0051 → 0053 → 0057 → 0059 (code only) → 0060 → 0076 applied to the python tree of image v5
 (`/opt/dsv41/data/src-image`). Every switch defaults to off. Mounted with no switch, the overlay runs the v5 code
 paths (test R0 in `GB10-TEST-PLAN.md` proves this on GB10).

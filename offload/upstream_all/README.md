@@ -1,5 +1,7 @@
 # UPSTREAM-ALL: every author-proven upstream optimization, installed together (the owner, 2026-10-28)
 
+The library is external. For the source branch and the exact path checked by `stage.sh`, see [the install requirements](../../docs/install.md#what-the-archive-requires).
+
 Plan: `documents/plans/2026-10-28-UPSTREAM-INSTALL.md` (e74e59d on offload-x86host). Branch `prod/upstream-all`, built on
 production 596ba1c. The owner decided to install all of them and switch them on, on the strength of the upstream documentation.
 

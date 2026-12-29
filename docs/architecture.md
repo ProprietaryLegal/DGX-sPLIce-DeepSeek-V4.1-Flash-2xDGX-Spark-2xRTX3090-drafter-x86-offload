@@ -26,7 +26,7 @@ requests over RDMA (`offload/engram/server/`, transport `offload/transport/`, th
 - Each Spark has its own link to the server; the client keeps the local NVMe reader as an exact fallback.
 - `VLLM_ENGRAM_REMOTE_REQUIRED=0`: if the server is down, the serve boots and reads locally, then attaches when the
   server returns (retry every 5 s, 100 ms request timeout).
-- Measured effect: cold TTFT 5.4 % / 5.7 % faster at 32K / 150K, outputs identical (2026-10-22).
+- Measured effect: cold TTFT 5.4 % / 5.7 % faster at 32K / 150K, Engram rows and module outputs identical (2026-10-22).
 
 ## DSpark drafter on two RTX 3090s
 
@@ -46,7 +46,7 @@ CUDA decode kernels adapted from exllamav3 and the donors in CREDITS.md.
 
 A synchronous remote round makes rank 0 wait on the network. The async mode moves the remote round into a separate,
 torch-free CPU process (`offload/dspark/spark/`) that exchanges flags with the engine through shared memory. A
-watchdog respawns it up to 3 times per hour of service; after that, rounds are target-only. Measured: 3.9-6.5 % lower
+watchdog respawns it up to 3 times per hour of service; after that, rounds are target-only. Measured: 3.9–6.3 % lower
 step time than synchronous rounds, TTFT at parity, no watchdog fires (2026-10-23).
 
 ## Persistent prefix tier
@@ -83,5 +83,5 @@ Measured: a 150K prompt's first token in 2.58 s from the tier against 58.59 s co
 ## Configuration
 
 All of it is in [dsv41.env](../dsv41.env) and [serve.sh](../serve.sh); `start.sh` stages every overlay on both nodes,
-verifies the staged bytes, starts both ranks and sends one warm-up request (the first request otherwise pays CUDA's
-lazy module loads). Each `offload/*` component has a README with its own rollback.
+verifies the staged bytes, starts both ranks and sends four warm-up waves (the first request otherwise pays CUDA's
+lazy module loads). The [operations guide](operations.md) describes rollback. The [install guide](install.md#what-the-archive-requires) lists the files the startup checks expect.

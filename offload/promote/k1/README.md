@@ -1,6 +1,8 @@
 # K1 production promotion package
 
-CPU-tested on Controller; **not deployed**. S18's FINAL report (2026-10-23,
+This is the October 23 review record. **K1 entered service at 327,680 tokens on October 23, 2026.** The 524,288 profile stayed on hold. The later 8,192-token prefill chunk reduced the pool to 1,934,490 tokens. See [the runtime check](check_runtime.py) and [install requirements](../../../docs/install.md#what-the-archive-requires).
+
+At review time the package had only been CPU-tested on Controller. S18's FINAL report (2026-10-23,
 checker `070cc0a`) clears K1 at **327,680** and holds **524,288**. Only the
 coordinator applies this package during a drained maintenance window, after
 TP2 + async production is complete and healthy.
