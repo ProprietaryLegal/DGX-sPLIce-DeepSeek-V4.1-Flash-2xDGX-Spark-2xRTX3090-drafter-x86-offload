@@ -37,7 +37,7 @@ requests): both Sparks at a 2,300 MHz clock cap, drafter GPUs at a 400 W cap (32
 context limit 327,680, DSpark sampled drafting with a fixed window of 5. Every request carried a fresh `cache_salt` and
 a unique first line, so no prefix cache helped. Each "theirs" number is quoted from the file and commit in the source
 table below; we computed only the delta, (ours - theirs) / theirs. For time rows a negative delta means we are faster.
-The labels are the README's ([definitions](../README.md#the-other-builds-own-benchmarks-run-on-dgx-splice)): **same
+The labels are the README's ([definitions](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/blob/f1cb5bf1d4552c63edad348399f5e334f9c93cb0/README.md#the-other-builds-own-benchmarks-run-on-dgx-splice)): **same
 protocol** (our port of their script, with their prompts and parameters; the only deviations are the unique first line
 and the fresh cache salt), **port** (a re-implementation whose prompts are not published, or a port that deviates in a
 way that matters, named in the row) and **different benchmark** (another benchmark of the same quantity; an indication
@@ -158,7 +158,7 @@ three repeats overlapped the background; repeats 2 and 3 ran alone, so the recor
 This is our largest gap. HeNryous's v21 and v22 numbers come from scheduler patches (0031, priority-aware prefill
 throttling, plus 0073 and 0074) that we do not run. With chunked prefill at 8,192 tokens, every foreground decode step
 here shares the GPU with a background chunk, so the foreground waits on every token; the same cause makes a short chat
-behind a cold 93K prompt wait 34.3 s ([head-to-head](../README.md#head-to-head)).
+behind a cold 93K prompt wait 34.3 s ([head-to-head](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/blob/f1cb5bf1d4552c63edad348399f5e334f9c93cb0/README.md#head-to-head)).
 
 ### Needles and long-prompt prefill
 
@@ -200,7 +200,7 @@ The kit_bench prefill rows can become same protocol once our port gains kit_benc
 | jayleaton `chains.py`, thinking off | 10/12 (retry-after-error 0) | 11/12, an earlier run on a different weights build; its current build reports chains 6/6, counted per scenario | same protocol |
 | jayleaton `chains.py`, effort high | 9/12 (retry-after-error 0, edit-config 1) | 11/12, the same earlier run | same protocol |
 | Elevatormusic `v41_suite` tools group | 10/12 (`tool_choice_required` and `tool_choice_named` fail) | 12/12 | same protocol |
-| tool-eval-bench 3.0.1 Hard Mode in full (104 scenarios), effort max / high, 2026-10-31 after the tool_choice fix | 96 (200/208) / 92 (192/208) | max: 0rand 97 (forum 386125 #271 / #288), dashtotherock 97 (#307), bernisse on MiaAI-Lab's 1017 recipe 96 with patch 0039 and 94 without (#322); high: dashtotherock 92, bernisse 90 | settings differ (`--parallel` 8 or 1 there, 4 here); see the [README](../README.md#tool-eval-bench-301) |
+| tool-eval-bench 3.0.1 Hard Mode in full (104 scenarios), effort max / high, 2026-10-31 after the tool_choice fix | 96 (200/208) / 92 (192/208) | max: 0rand 97 (forum 386125 #271 / #288), dashtotherock 97 (#307), bernisse on MiaAI-Lab's 1017 recipe 96 with patch 0039 and 94 without (#322); high: dashtotherock 92, bernisse 90 | settings differ (`--parallel` 8 or 1 there, 4 here); see the [README](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/blob/f1cb5bf1d4552c63edad348399f5e334f9c93cb0/README.md#tool-eval-bench-301) |
 
 The two `v41_suite` failures are the forced-choice error in the README's [known issues](../README.md#known-issues). Both
 requests have passed in production since the 2026-10-31 fix; the suite was not re-run.
@@ -341,5 +341,5 @@ HeNryous's `fair_bench` and three-code needle, jayleaton's tool chains and ToolC
 ([results](#the-other-builds-own-benchmarks-2026-10-31)); the ported scripts and their raw files are not in this
 repository. The 8–32 stream sweeps and 1M needles exceeded the limits of four streams and 327,680 tokens. For llama-benchy
 and tool-eval-bench, which are public and were run unmodified, see the README
-([llama-benchy](../README.md#llama-benchy-040), [tool-eval-bench](../README.md#tool-eval-bench-301)). If you maintain
+([llama-benchy](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/blob/f1cb5bf1d4552c63edad348399f5e334f9c93cb0/README.md#llama-benchy-040), [tool-eval-bench](https://github.com/ProprietaryLegal/DGX-sPLIce-DeepSeek-V4.1-Flash-2xDGX-Spark-2xRTX3090-drafter-x86-offload/blob/f1cb5bf1d4552c63edad348399f5e334f9c93cb0/README.md#tool-eval-bench-301)). If you maintain
 one of these recipes and want a number corrected or a condition stated differently, please open an issue.
